@@ -2,3 +2,5 @@ psycopg[binary,pool]
 python-dotenv
 pytest
 pytest-cov
+pymongo
+neo4j

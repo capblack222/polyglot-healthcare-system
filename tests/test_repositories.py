@@ -1,6 +1,5 @@
 """
 Test suite for repository classes.
-pytest tests/ --cov=src --cov-report=html
 """
 
 from datetime import date
@@ -9,13 +8,13 @@ import pytest
 from config.database import DatabaseConfig
 
 # ----------------------------------------------------------------
-from repositories.patient_repo import PatientRepository
-from repositories.prescription_repo import PrescriptionRepository
-from repositories.appointment_repo import AppointmentRepository
-from repositories.facility_repo import FacilityRepository
-from repositories.insurance_repo import InsuranceRepository
-from repositories.provider_repo import ProviderRepository
-from repositories.medication_repo import MedicationRepository
+from repositories.postgres.patient_repo import PatientRepository
+from repositories.postgres.prescription_repo import PrescriptionRepository
+from repositories.postgres.appointment_repo import AppointmentRepository
+from repositories.postgres.facility_repo import FacilityRepository
+from repositories.postgres.insurance_repo import InsuranceRepository
+from repositories.postgres.provider_repo import ProviderRepository
+from repositories.postgres.medication_repo import MedicationRepository
 
 from models.patient import Patient
 from models.appointment import Appointment
