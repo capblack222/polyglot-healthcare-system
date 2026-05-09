@@ -8,7 +8,6 @@ from services.patient_service import PatientService
 from services.provider_service import ProviderService
 from services.dashboard_service import DashboardService
 from services.prescription_service import PrescriptionService
-
 from cli import helper
 
 def main() -> None:

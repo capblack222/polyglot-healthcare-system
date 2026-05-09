@@ -80,7 +80,6 @@ services:
     image: neo4j:5-community
     environment:
       NEO4J_AUTH: neo4j/${NEO4J_PASSWORD:-REDACTED}
-      # NEO4J_PASSWORD: ${NEO4J_PASSWORD:-REDACTED}
       # Reasonable heap defaults for a small dev dataset
       NEO4J_server_memory_heap_initial__size: "512m"
       NEO4J_server_memory_heap_max__size: "1G"
