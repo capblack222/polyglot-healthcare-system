@@ -77,8 +77,8 @@
 ### Final Report 
 | Task     | Team Member      | Time Spent (hrs) | 
 | ------------- | ------------- |-- | 
-| Executive Summary | -- | -- | 
-| Data Partitioning Section | -- | -- | 
+| Executive Summary | Lily | 1hr | 
+| Data Partitioning Section | Lily | 1hr | 
 | Architecture Section w Diagram | -- | -- | 
 | Database Design | -- | -- | 
 | Clinical Decision Support | -- | -- | 
