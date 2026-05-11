@@ -30,35 +30,112 @@ const VISIT_TYPES = ["initial", "follow-up", "urgent", "consult"];
 const mrns = Array.from({ length: 400 }, (_, i) => makeMRN(i));
 
 // ---------- Clinical Notes (300) ----------
-let clinicalNotes = [];
+const complaints = [
+  "Chest pain with exertion",
+  "Shortness of breath",
+  "Follow-up for hypertension",
+  "Diabetes medication review",
+  "Knee pain after fall",
+  "Chronic lower back pain",
+  "Headache and dizziness",
+  "Persistent cough",
+  "Abdominal discomfort",
+  "Post-operative wound check",
+  "Palpitations",
+  "Fatigue and weakness",
+  "Annual physical examination",
+  "Anxiety and sleep disturbance",
+  "Skin rash on arms",
+  "Migraine follow-up",
+  "Right shoulder pain",
+  "Urinary frequency",
+  "Depression follow-up",
+  "Asthma exacerbation"
+];
+
+const findings = [
+  "Patient in no acute distress. Lungs clear bilaterally.",
+  "Mild wheezing noted in lower lobes.",
+  "Tenderness over lumbar spine with reduced range of motion.",
+  "Swelling and bruising over right knee.",
+  "Surgical site clean and healing well.",
+  "Irregular heart rhythm noted on auscultation.",
+  "Abdomen soft, mild tenderness in RUQ.",
+  "Skin erythema with no discharge.",
+  "Normal neurological exam.",
+  "Elevated blood pressure on repeat measurements."
+];
+
+const assessments = [
+  { text: "Hypertension, suboptimally controlled", codes: ["I10"] },
+  { text: "Type 2 diabetes mellitus, stable", codes: ["E11.9"] },
+  { text: "Acute bronchitis", codes: ["J20.9"] },
+  { text: "Lumbar muscle strain", codes: ["S39.012A"] },
+  { text: "Migraine without aura", codes: ["G43.009"] },
+  { text: "Anxiety disorder", codes: ["F41.9"] },
+  { text: "Mild asthma exacerbation", codes: ["J45.901"] },
+  { text: "Post-operative recovery progressing well", codes: ["Z48.89"] },
+  { text: "Gastroesophageal reflux disease", codes: ["K21.9"] },
+  { text: "Atrial fibrillation", codes: ["I48.91"] }
+];
+
+const plans = [
+  "Continue current medications and monitor symptoms.",
+  "Prescribe short course of antibiotics and follow-up in 1 week.",
+  "Order imaging for further evaluation.",
+  "Recommend physical therapy and NSAIDs.",
+  "Increase antihypertensive dosage and recheck in 1 month.",
+  "Lifestyle modification counseling provided.",
+  "Schedule cardiology follow-up.",
+  "Wound care instructions given.",
+  "Initiate inhaler therapy and monitor response.",
+  "Refer to behavioral health specialist."
+];
+
+let realisticNotes = [];
+
 for (let i = 0; i < 300; i++) {
-  clinicalNotes.push({
+  const complaint = randChoice(complaints);
+  const examFinding = randChoice(findings);
+  const assessment = randChoice(assessments);
+  const plan = randChoice(plans);
+
+  realisticNotes.push({
     mrn: randChoice(mrns),
     provider_id: randInt(1, 25),
-    appointment_id: randInt(1000, 5000),
+    appointment_id: randInt(1000, 9000),
     encounter_date: randomDateWithinYears(5),
     last_updated: new Date(),
     note_type: randChoice(NOTE_TYPES),
-    chief_complaint: "Patient reports intermittent symptoms requiring evaluation.",
+    chief_complaint: complaint,
     urgency: randChoice(URGENCY),
-    review_of_systems: { respiratory: "clear", cardiac: "normal" },
+
+    review_of_systems: {
+      constitutional: "No fever or weight loss",
+      cardiovascular: "Denies chest pain at rest",
+      respiratory: "No acute shortness of breath"
+    },
+
     physical_exam: {
       vitals: {
-        bp_systolic: randInt(110, 160),
+        bp_systolic: randInt(110, 165),
         bp_diastolic: randInt(70, 100),
-        heart_rate: randInt(60, 100),
-        temperature: 98.6 + Math.random()
+        heart_rate: randInt(60, 105),
+        temperature: 98.4 + Math.random()
       },
-      findings: "No acute distress. Normal examination."
+      findings: examFinding
     },
-    assessment: "Stable chronic condition. No alarming findings.",
-    plan: "Continue medications. Follow-up in 3 months.",
-    icd10_codes: ["I10", "E11.9"],
+
+    assessment: assessment.text,
+    plan: plan,
+    icd10_codes: assessment.codes,
+
     signed: true,
     signed_date: new Date()
   });
 }
-db.clinical_notes.insertMany(clinicalNotes);
+
+db.clinical_notes.insertMany(realisticNotes);
 
 // ---------- Medical Images Metadata (200) ----------
 let images = [];

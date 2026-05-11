@@ -59,7 +59,7 @@ db.clinical_notes.createIndex({ mrn: 1 });
 db.clinical_notes.createIndex({ provider_id: 1 });
 db.clinical_notes.createIndex({ last_updated: -1 });
 db.clinical_notes.createIndex({
-chief_complaint: "text",
+  chief_complaint: "text",
   assessment: "text",
   plan: "text",
   "physical_exam.findings": "text"
@@ -68,7 +68,6 @@ db.clinical_notes.createIndex(
   { last_updated: 1 },
   { expireAfterSeconds: 60 * 60 * 24 * 365 * 5 }
 );
-
 
 /* =========================================================
    MEDICAL IMAGES METADATA (10-year TTL)
@@ -337,7 +336,7 @@ db.createCollection("telemedicine_sessions", {
 db.telemedicine_sessions.createIndex({ mrn: 1, session_start: -1 });
 db.telemedicine_sessions.createIndex({ provider_id: 1, session_start: -1 });
 db.telemedicine_sessions.createIndex({ status: 1 });
-db.telemedicine_sessions.createIndex({ "clinical_context.visit_type": 1 });
+db.telemedicine_sessions.createIndex({ "clinical_context.reason_for_visit": "text" });
 db.telemedicine_sessions.createIndex(
   { completed_at: 1 },
   { expireAfterSeconds: 60 * 60 * 24 * 365 * 15 }
