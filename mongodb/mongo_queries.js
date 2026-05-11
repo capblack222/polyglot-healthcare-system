@@ -116,7 +116,7 @@ db.telemedicine_sessions.aggregate([
  Query #4: Text Search Clinical Notes for Diagnosis or Symptom
  Clinical Context: Rapid chart review for specific symptoms or diagnoses
  Collections Used: clinical_notes
- Pipeline Stages: $match (text search), $project
+ Pipeline Stages: $match ($text), $project, $sort
 ========================================================= */
 
 db.clinical_notes.aggregate([
