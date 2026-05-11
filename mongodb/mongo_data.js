@@ -1,221 +1,180 @@
 use("healthcare_management");
 
-// ---------------- CLINICAL NOTES ----------------
-
-const noteTypes = ["progress_note", "consultation", "discharge_summary", "procedure_note"];
-const urgencies = ["routine", "urgent", "stat"];
-
-function randomVitals() {
-  return {
-    bp_systolic: 100 + Math.floor(Math.random() * 60),
-    bp_diastolic: 60 + Math.floor(Math.random() * 40),
-    heart_rate: 60 + Math.floor(Math.random() * 60),
-    temperature: (97 + Math.random() * 3).toFixed(1)
-  };
+// ---------- Helpers ----------
+function randInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-function randomICD10() {
-  const codes = ["I10", "E11.9", "J45.909", "M54.5", "R07.9"];
-  return [codes[Math.floor(Math.random() * codes.length)]];
+function randChoice(arr) {
+  return arr[randInt(0, arr.length - 1)];
 }
 
+function randomDateWithinYears(years) {
+  const now = new Date();
+  const past = new Date(now.getTime() - years * 365 * 24 * 60 * 60 * 1000);
+  return new Date(randInt(past.getTime(), now.getTime()));
+}
+
+function makeMRN(i) {
+  return String(1000000000 + i); // 10-char string
+}
+
+const NOTE_TYPES = ["progress_note", "consultation", "discharge_summary", "procedure_note"];
+const URGENCY = ["routine", "urgent", "stat"];
+const MODALITIES = ["CT", "MRI", "XRAY", "ULTRASOUND"];
+const BODY_PARTS = ["chest", "abdomen", "head", "knee", "spine"];
+const PLAN_TYPES = ["diabetes_management", "hypertension", "post_op_recovery", "cardiac_rehab"];
+const SURVEY_STATUS = ["completed", "in-progress", "not-started"];
+const VISIT_TYPES = ["initial", "follow-up", "urgent", "consult"];
+
+const mrns = Array.from({ length: 400 }, (_, i) => makeMRN(i));
+
+// ---------- Clinical Notes (300) ----------
+let clinicalNotes = [];
 for (let i = 0; i < 300; i++) {
-  const mrn = Math.floor(Math.random() * 5000) + 1000;
-  const provider = Math.floor(Math.random() * 50) + 1;
-  const noteType = noteTypes[Math.floor(Math.random() * noteTypes.length)];
-  const encounterDate = new Date(2026, Math.floor(Math.random() * 6), Math.floor(Math.random() * 28) + 1);
-
-  db.clinical_notes.insertOne({
-    mrn: mrn,
-    provider_id: provider,
-    appointment_id: Math.random() > 0.3 ? Math.floor(Math.random() * 10000) : null,
-    encounter_date: encounterDate,
+  clinicalNotes.push({
+    mrn: randChoice(mrns),
+    provider_id: randInt(1, 25),
+    appointment_id: randInt(1000, 5000),
+    encounter_date: randomDateWithinYears(5),
     last_updated: new Date(),
-    note_type: noteType,
-    chief_complaint: "Patient reports intermittent chest discomfort and fatigue.",
-    urgency: urgencies[Math.floor(Math.random() * urgencies.length)],
-
-    review_of_systems: {
-      cardiovascular: "Reports occasional palpitations",
-      respiratory: "No shortness of breath",
-      gastrointestinal: "No nausea or vomiting"
-    },
-
+    note_type: randChoice(NOTE_TYPES),
+    chief_complaint: "Patient reports intermittent symptoms requiring evaluation.",
+    urgency: randChoice(URGENCY),
+    review_of_systems: { respiratory: "clear", cardiac: "normal" },
     physical_exam: {
-      vitals: randomVitals(),
-      findings: "Normal heart sounds, lungs clear, no edema."
+      vitals: {
+        bp_systolic: randInt(110, 160),
+        bp_diastolic: randInt(70, 100),
+        heart_rate: randInt(60, 100),
+        temperature: 98.6 + Math.random()
+      },
+      findings: "No acute distress. Normal examination."
     },
-
-    assessment: "Symptoms consistent with mild hypertension. No acute distress.",
-    plan: "Start low-dose ACE inhibitor. Follow up in 2 weeks. Recommend dietary changes.",
-    icd10_codes: randomICD10(),
-
+    assessment: "Stable chronic condition. No alarming findings.",
+    plan: "Continue medications. Follow-up in 3 months.",
+    icd10_codes: ["I10", "E11.9"],
     signed: true,
     signed_date: new Date()
   });
 }
+db.clinical_notes.insertMany(clinicalNotes);
 
-// ---------------- MEDICAL IMAGES METADATA ----------------
-
-const modalities = ["CT", "MRI", "XRAY", "ULTRASOUND"];
-const bodyParts = ["chest", "abdomen", "brain", "knee", "spine"];
-
-function randomUID() {
-  return "1.2.840." + Math.floor(Math.random() * 1e12);
-}
-
+// ---------- Medical Images Metadata (200) ----------
+let images = [];
 for (let i = 0; i < 200; i++) {
-  const mrn = Math.floor(Math.random() * 5000) + 1000;
-  const studyDate = new Date(2026, Math.floor(Math.random() * 6), Math.floor(Math.random() * 28) + 1);
-  const modality = modalities[Math.floor(Math.random() * modalities.length)];
-  const bodyPart = bodyParts[Math.floor(Math.random() * bodyParts.length)];
-
-  db.medical_images_metadata.insertOne({
-    mrn: mrn,
-    study_date: studyDate,
-    modality: modality,
-    body_part: bodyPart,
-    order_id: Math.random() > 0.2 ? Math.floor(Math.random() * 10000) : null,
-    study_description: `${modality} ${bodyPart} with contrast`,
-
+  images.push({
+    mrn: randChoice(mrns),
+    study_date: randomDateWithinYears(10),
+    modality: randChoice(MODALITIES),
+    body_part: randChoice(BODY_PARTS),
+    order_id: randInt(5000, 9000),
+    study_description: "Diagnostic imaging for evaluation.",
     dicom_metadata: {
-      study_uid: randomUID(),
-      series_count: 1 + Math.floor(Math.random() * 5),
-      image_count: 50 + Math.floor(Math.random() * 400),
-      slice_thickness: (0.5 + Math.random() * 4).toFixed(2)
+      study_uid: "1.2.840." + randInt(100000, 999999),
+      series_count: randInt(1, 6),
+      image_count: randInt(50, 500),
+      slice_thickness: 1 + Math.random() * 2
     },
-
     radiologist_report: {
-      provider_id: Math.floor(Math.random() * 50) + 1,
-      findings: "No acute abnormality. Normal anatomical structures visualized.",
-      impression: "Unremarkable study.",
+      provider_id: randInt(1, 15),
+      findings: "No acute abnormality detected.",
+      impression: "Normal study.",
       critical_finding: false
     }
   });
 }
+db.medical_images_metadata.insertMany(images);
 
-// ---------------- CARE PLANS ----------------
-
-const carePlanTypes = [
-  "Diabetes Management",
-  "Hypertension Control",
-  "Post-Surgical Recovery",
-  "Asthma Management",
-  "Cardiac Rehabilitation",
-  "Weight Management",
-  "Chronic Pain Management"
-];
-
-const priorities = ["high", "medium", "low"];
-const statuses = ["active", "inactive", "draft", "completed"];
-
+// ---------- Care Plans (100) ----------
+let carePlans = [];
 for (let i = 0; i < 100; i++) {
-  const mrn = Math.floor(Math.random() * 5000) + 1000;
-  const provider = Math.floor(Math.random() * 50) + 1;
-
-  const goals = [
-    {
-      goal_id: `G-${i}-A`,
-      description: "Reduce symptoms and improve functional status",
-      target_date: new Date(2027, Math.floor(Math.random() * 12), 1),
-      status: "in-progress",
-      metrics: { baseline: "poor", target: "improved" }
-    },
-    {
-      goal_id: `G-${i}-B`,
-      description: "Medication adherence > 90%",
-      target_date: new Date(2027, Math.floor(Math.random() * 12), 15),
-      status: "pending",
-      metrics: { adherence_target: "90%" }
-    }
-  ];
-
-  const protocol = [
-    { step: 1, action: "Prescribe medication per guidelines" },
-    { step: 2, action: "Schedule follow-up visit in 30 days" },
-    { step: 3, action: "Lifestyle counseling and dietary education" }
-  ];
-
-  const outcomes = [
-    { date: new Date(), result: "Patient responding well to treatment" }
-  ];
-
-  const notes = [
-    {
-      author_id: provider,
-      timestamp: new Date(),
-      note: "Initial care plan established with patient agreement."
-    }
-  ];
-
-  db.care_plans.insertOne({
-    mrn: mrn,
-    provider_id: provider,
-    creation_date: new Date(),
-    status: statuses[Math.floor(Math.random() * statuses.length)],
-    priority: priorities[Math.floor(Math.random() * priorities.length)],
-    care_plan_type: carePlanTypes[Math.floor(Math.random() * carePlanTypes.length)],
-
+  carePlans.push({
+    mrn: randChoice(mrns),
+    provider_id: randInt(1, 20),
+    creation_date: randomDateWithinYears(3),
+    status: randChoice(["active", "inactive", "draft", "completed"]),
+    priority: randChoice(["high", "medium", "low"]),
+    care_plan_type: randChoice(PLAN_TYPES),
     diagnosis: {
       icd10_code: "I10",
-      description: "Essential (primary) hypertension",
-      diagnosed_on: new Date(2025, 10, 1),
-      provider_id: provider
+      description: "Hypertension",
+      diagnosed_on: randomDateWithinYears(5),
+      provider_id: randInt(1, 20)
     },
-
-    goals: goals,
-    protocol: protocol,
-    outcomes: outcomes,
-    notes: notes
-  });
-}
-
-// ---------------- PATIENT SURVEYS ----------------
-
-const surveyStatuses = ["completed", "in-progress", "not-started"];
-const languages = ["en", "es", "fr", "zh"];
-const administeredBy = ["self", "oral"];
-
-for (let i = 0; i < 200; i++) {
-  const mrn = Math.floor(Math.random() * 5000) + 1000;
-  const provider = Math.floor(Math.random() * 50) + 1;
-  const startDate = new Date(2026, Math.floor(Math.random() * 6), Math.floor(Math.random() * 28) + 1);
-
-  const responses = [
-    { question_id: "Q1", question: "Do you experience shortness of breath?", answer: "Sometimes" },
-    { question_id: "Q2", question: "Rate your pain level", answer: Math.floor(Math.random() * 10) },
-    { question_id: "Q3", question: "Are you taking medications as prescribed?", answer: "Yes" }
-  ];
-
-  const scoring = {
-    total_score: Math.floor(Math.random() * 100),
-    risk_level: ["low", "moderate", "high"][Math.floor(Math.random() * 3)]
-  };
-
-  const notes = [
-    {
-      author_id: provider,
+    goals: [{
+      goal_id: "goal_" + i,
+      description: "Reduce blood pressure to target range",
+      target_date: randomDateWithinYears(1),
+      status: "in-progress",
+      metrics: { systolic_target: 120 }
+    }],
+    notes: [{
+      author_id: randInt(1, 20),
       timestamp: new Date(),
-      note: "Survey reviewed with patient."
-    }
-  ];
-
-  db.patient_surveys.insertOne({
-    mrn: mrn,
-    ordered_by: provider,
-    administered_by: administeredBy[Math.floor(Math.random() * administeredBy.length)],
-    language: languages[Math.floor(Math.random() * languages.length)],
-    started_at: startDate,
-    completed_at: new Date(startDate.getTime() + 1000 * 60 * 20),
-    status: surveyStatuses[Math.floor(Math.random() * surveyStatuses.length)],
-
-    survey_meta: {
-      survey_name: "General Health Questionnaire",
-      version: "v2.1"
-    },
-
-    responses: responses,
-    scoring: scoring,
-    notes: notes
+      note: "Patient progressing toward goals."
+    }]
   });
 }
+db.care_plans.insertMany(carePlans);
+
+// ---------- Patient Surveys (200) ----------
+let surveys = [];
+for (let i = 0; i < 200; i++) {
+  surveys.push({
+    mrn: randChoice(mrns),
+    ordered_by: randInt(1, 25),
+    administered_by: randChoice(["self", "oral"]),
+    language: randChoice(["en", "es", "fr", "zh"]),
+    started_at: randomDateWithinYears(5),
+    completed_at: randomDateWithinYears(5),
+    status: randChoice(SURVEY_STATUS),
+    survey_meta: { type: "PHQ-9" },
+    responses: [{ q: 1, a: randInt(0, 3) }],
+    scoring: { total: randInt(0, 27) },
+    notes: [{
+      author_id: randInt(1, 20),
+      timestamp: new Date(),
+      note: "Survey reviewed."
+    }]
+  });
+}
+db.patient_surveys.insertMany(surveys);
+
+// ---------- Telemedicine Sessions (200) ----------
+let sessions = [];
+for (let i = 0; i < 200; i++) {
+  const start = randomDateWithinYears(2);
+  const end = new Date(start.getTime() + randInt(600, 3600) * 1000);
+
+  sessions.push({
+    mrn: randChoice(mrns),
+    provider_id: randInt(1, 25),
+    appointment_id: randInt(1000, 5000),
+    session_start: start,
+    session_end: end,
+    duration_seconds: Math.floor((end - start) / 1000),
+    connection: {
+      platform: randChoice(["Zoom", "Teams", "Doxy.me", "Custom"]),
+      patient_ip: "73.21." + randInt(1, 255) + "." + randInt(1, 255),
+      provider_ip: "10.0.0." + randInt(1, 255),
+      device: randChoice(["iPhone", "Android", "Laptop"]),
+      quality: randChoice(["stable", "minor_issues", "poor"]),
+      disconnect_events: randInt(0, 3)
+    },
+    consent: {
+      obtained: true,
+      timestamp: start,
+      recording_allowed: randChoice([true, false])
+    },
+    clinical_context: {
+      reason_for_visit: "Virtual follow-up consultation.",
+      cpt_code: "99443",
+      visit_type: randChoice(VISIT_TYPES)
+    },
+    links: null,
+    status: "completed",
+    created_at: new Date()
+  });
+}
+db.telemedicine_sessions.insertMany(sessions);

@@ -244,3 +244,101 @@ db.patient_surveys.createIndex(
   { completed_at: 1 },
   { expireAfterSeconds: 60 * 60 * 24 * 365 * 5 }
 );
+
+/* =========================================================
+   TELEMEDICINE SESSIONS (15-year TTL)
+========================================================= */
+
+db.createCollection("telemedicine_sessions", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: [
+        "mrn",
+        "provider_id",
+        "session_start",
+        "status",
+        "consent",
+        "clinical_context",
+        "created_at"
+      ],
+      properties: {
+        mrn: {
+          bsonType: "int",
+          description: "References PostgreSQL patient MRN"
+        },
+        provider_id: {
+          bsonType: "int",
+          description: "References PostgreSQL provider id"
+        },
+        appointment_id: {
+          bsonType: ["int", "null"],
+          description: "References PostgreSQL appointment id"
+        },
+
+        session_start: { bsonType: "date" },
+        session_end: { bsonType: ["date", "null"] },
+        duration_seconds: { bsonType: ["int", "null"] },
+
+        connection: {
+          bsonType: "object",
+          properties: {
+            platform: { enum: ["Zoom", "Doxy.me", "Teams", "Custom"] },
+            patient_ip: { bsonType: "string" },
+            provider_ip: { bsonType: "string" },
+            device: { bsonType: "string" },
+            quality: { enum: ["stable", "minor_issues", "poor"] },
+            disconnect_events: { bsonType: "int" }
+          }
+        },
+
+        consent: {
+          bsonType: "object",
+          required: ["obtained", "timestamp"],
+          properties: {
+            obtained: { bsonType: "bool" },
+            timestamp: { bsonType: "date" },
+            recording_allowed: { bsonType: "bool" }
+          }
+        },
+
+        clinical_context: {
+          bsonType: "object",
+          required: ["reason_for_visit", "visit_type"],
+          properties: {
+            reason_for_visit: { bsonType: "string" },
+            cpt_code: { bsonType: ["string", "null"] },
+            visit_type: { enum: ["initial", "follow-up", "urgent", "consult"] }
+          }
+        },
+
+        links: {
+          bsonType: ["object", "null"],
+          properties: {
+            linked_note_id: { bsonType: ["objectId", "null"] },
+            care_plan_id: { bsonType: ["objectId", "null"] },
+            survey_id: { bsonType: ["objectId", "null"] }
+          }
+        },
+
+        status: {
+          enum: ["scheduled", "in-progress", "completed", "cancelled", "failed"]
+        },
+
+        created_at: { bsonType: "date" }
+      }
+    }
+  },
+  validationLevel: "strict",
+  validationAction: "error"
+});
+
+// Indexes
+db.telemedicine_sessions.createIndex({ mrn: 1, session_start: -1 });
+db.telemedicine_sessions.createIndex({ provider_id: 1, session_start: -1 });
+db.telemedicine_sessions.createIndex({ status: 1 });
+db.telemedicine_sessions.createIndex({ "clinical_context.visit_type": 1 });
+db.telemedicine_sessions.createIndex(
+  { completed_at: 1 },
+  { expireAfterSeconds: 60 * 60 * 24 * 365 * 15 }
+);
