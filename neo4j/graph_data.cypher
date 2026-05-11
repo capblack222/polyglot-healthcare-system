@@ -1,41 +1,8 @@
-// =============================================================
-// Neo4j Medical Knowledge Graph — Seed Script
-// Aligned to: Neo4J Node/Relationship Catalog v1
-// Polyglot Healthcare Project
-// =============================================================
-// Run order: this single file handles everything
-//   1. Constraints & indexes
-//   2. Node creation
-//   3. Relationship creation
-// =============================================================
-
-// -------------------------------------------------------------
-// SECTION 1 — CONSTRAINTS
-// (Enforces uniqueness; safe to re-run with IF NOT EXISTS)
-// -------------------------------------------------------------
-CREATE CONSTRAINT disease_icd10    IF NOT EXISTS FOR (d:Disease)    REQUIRE d.icd10_code    IS UNIQUE;
-CREATE CONSTRAINT medication_id    IF NOT EXISTS FOR (m:Medication)  REQUIRE m.medication_id IS UNIQUE;
-CREATE CONSTRAINT symptom_id       IF NOT EXISTS FOR (s:Symptom)     REQUIRE s.symptom_id    IS UNIQUE;
-CREATE CONSTRAINT labtest_id       IF NOT EXISTS FOR (l:LabTest)     REQUIRE l.test_id       IS UNIQUE;
-
-// -------------------------------------------------------------
-// SECTION 2 — SECONDARY INDEXES
-// (Speeds up MATCH by name, which is what every demo query uses)
-// -------------------------------------------------------------
-CREATE INDEX disease_name_idx    IF NOT EXISTS FOR (d:Disease)    ON (d.name);
-CREATE INDEX medication_name_idx IF NOT EXISTS FOR (m:Medication)  ON (m.name);
-CREATE INDEX symptom_name_idx    IF NOT EXISTS FOR (s:Symptom)     ON (s.name);
-CREATE INDEX labtest_name_idx    IF NOT EXISTS FOR (l:LabTest)     ON (l.name);
-
-// -------------------------------------------------------------
-// SECTION 3 — CLEANUP
-// Drop all nodes/relationships before re-seeding.
-// Constraints and indexes survive DETACH DELETE.
-// -------------------------------------------------------------
-MATCH (n) DETACH DELETE n;
+// Neo4j Medical Knowledge Graph for Polyglot Healthcare Project
+// Make sure to run graph_setup file first
 
 // =============================================================
-// SECTION 4 — SYMPTOM NODES
+// SECTION 1 - SYMPTOM NODES
 // =============================================================
 CREATE (:Symptom {symptom_id: 301, name: 'Fever',               body_system: 'Systemic',         severity_range: 'mild-severe',     description: 'Elevated body temperature above normal range'});
 CREATE (:Symptom {symptom_id: 302, name: 'Cough',               body_system: 'Respiratory',      severity_range: 'mild-moderate',   description: 'Forceful expulsion of air from the lungs'});
@@ -54,7 +21,7 @@ CREATE (:Symptom {symptom_id: 314, name: 'Palpitations',        body_system: 'Ca
 CREATE (:Symptom {symptom_id: 315, name: 'Swollen Lymph Nodes', body_system: 'Lymphatic',        severity_range: 'mild-moderate',   description: 'Enlarged lymph nodes indicating immune response'});
 
 // =============================================================
-// SECTION 5 — LAB TEST NODES
+// SECTION 2 - LAB TEST NODES
 // =============================================================
 CREATE (:LabTest {test_id: 401, name: 'Complete Blood Count',        test_type: 'Hematology',    normal_range: '4.5-11.0 x10^9/L',   loinc_code: '57021-8', specimen_type: 'Blood'});
 CREATE (:LabTest {test_id: 402, name: 'Basic Metabolic Panel',       test_type: 'Chemistry',     normal_range: 'Multi-analyte panel', loinc_code: '51990-0', specimen_type: 'Blood'});
@@ -66,7 +33,7 @@ CREATE (:LabTest {test_id: 407, name: 'Thyroid Stimulating Hormone', test_type: 
 CREATE (:LabTest {test_id: 408, name: 'Electrocardiogram',           test_type: 'Cardiology',    normal_range: 'Normal sinus rhythm',  loinc_code: '11524-6', specimen_type: 'Electrical'});
 
 // =============================================================
-// SECTION 6 — MEDICATION NODES
+// SECTION 3 - MEDICATION NODES
 // =============================================================
 CREATE (:Medication {medication_id: 2001, name: 'Lisinopril',       generic_name: 'lisinopril',            drug_class: 'ACE Inhibitor',             dosage_forms: ['tablet'],                         controlled_schedule: null, common_dosage: '10mg'});
 CREATE (:Medication {medication_id: 2002, name: 'Metformin',        generic_name: 'metformin hcl',         drug_class: 'Biguanide',                 dosage_forms: ['tablet', 'extended release tablet'], controlled_schedule: null, common_dosage: '500mg'});
@@ -88,7 +55,7 @@ CREATE (:Medication {medication_id: 2017, name: 'Furosemide',       generic_name
 CREATE (:Medication {medication_id: 2018, name: 'Clopidogrel',      generic_name: 'clopidogrel bisulfate', drug_class: 'Antiplatelet',              dosage_forms: ['tablet'],                         controlled_schedule: null, common_dosage: '75mg'});
 
 // =============================================================
-// SECTION 7 — DISEASE NODES
+// SECTION 3 - DISEASE NODES
 // =============================================================
 CREATE (:Disease {disease_id: 101, name: 'Hypertension',            icd10_code: 'I10',  category: 'Cardiovascular', chronicity: 'chronic', description: 'Persistent elevated arterial blood pressure'});
 CREATE (:Disease {disease_id: 102, name: 'Type 2 Diabetes',         icd10_code: 'E11',  category: 'Endocrine',      chronicity: 'chronic', description: 'Metabolic disorder causing insulin resistance and high blood sugar'});
@@ -107,7 +74,7 @@ CREATE (:Disease {disease_id: 114, name: 'Hyperlipidemia',          icd10_code: 
 CREATE (:Disease {disease_id: 115, name: 'Migraine',                icd10_code: 'G43',  category: 'Neurological',   chronicity: 'chronic', description: 'Recurrent headache disorder with moderate to severe intensity'});
 
 // =============================================================
-// SECTION 8 — PRESENTS_WITH RELATIONSHIPS
+// SECTION 4 - PRESENTS_WITH RELATIONSHIPS
 // =============================================================
 
 // Hypertension
@@ -182,7 +149,7 @@ MATCH (d:Disease {disease_id:115}), (s:Symptom {symptom_id:306}) CREATE (d)-[:PR
 MATCH (d:Disease {disease_id:115}), (s:Symptom {symptom_id:312}) CREATE (d)-[:PRESENTS_WITH {frequency:'common',     severity:'moderate', onset_type:'episodic'}]->(s);
 
 // =============================================================
-// SECTION 9 — TREATED_BY RELATIONSHIPS
+// SECTION 5 - TREATED_BY RELATIONSHIPS
 // =============================================================
 
 // Hypertension
@@ -238,7 +205,7 @@ MATCH (d:Disease {disease_id:114}), (m:Medication {medication_id:2003}) CREATE (
 MATCH (d:Disease {disease_id:114}), (m:Medication {medication_id:2016}) CREATE (d)-[:TREATED_BY {evidence_level:'Level A', recommendation_strength:'strong',   first_line:true,  notes:'Alternative statin with good tolerability'}]->(m);
 
 // =============================================================
-// SECTION 10 — REQUIRES_TEST RELATIONSHIPS
+// SECTION 6 - REQUIRES_TEST RELATIONSHIPS
 // =============================================================
 
 MATCH (d:Disease {disease_id:101}), (l:LabTest {test_id:402}) CREATE (d)-[:REQUIRES_TEST {diagnostic_priority:'high',     usage:'monitoring'}]->(l);
@@ -271,47 +238,75 @@ MATCH (d:Disease {disease_id:112}), (l:LabTest {test_id:402}) CREATE (d)-[:REQUI
 MATCH (d:Disease {disease_id:114}), (l:LabTest {test_id:406}) CREATE (d)-[:REQUIRES_TEST {diagnostic_priority:'high',     usage:'confirmation'}]->(l);
 
 // =============================================================
-// SECTION 11 — INTERACTS_WITH RELATIONSHIPS (bidirectional)
+// SECTION 7 - INTERACTS_WITH RELATIONSHIPS (bidirectional)
 // =============================================================
 
-// Warfarin + Aspirin — major bleeding risk
+// Warfarin + Aspirin - major bleeding risk
 MATCH (m1:Medication {medication_id:2005}), (m2:Medication {medication_id:2012})
 CREATE (m1)-[:INTERACTS_WITH {severity:'major',    evidence_level:'high',     description:'Concurrent use significantly increases bleeding risk; avoid unless benefits outweigh risks'}]->(m2);
 MATCH (m1:Medication {medication_id:2012}), (m2:Medication {medication_id:2005})
 CREATE (m1)-[:INTERACTS_WITH {severity:'major',    evidence_level:'high',     description:'Concurrent use significantly increases bleeding risk; avoid unless benefits outweigh risks'}]->(m2);
 
-// Warfarin + Ibuprofen — major INR elevation
+// Warfarin + Ibuprofen - major INR elevation
 MATCH (m1:Medication {medication_id:2005}), (m2:Medication {medication_id:2007})
 CREATE (m1)-[:INTERACTS_WITH {severity:'major',    evidence_level:'high',     description:'NSAIDs inhibit platelet function and displace warfarin from plasma proteins, raising INR unpredictably'}]->(m2);
 MATCH (m1:Medication {medication_id:2007}), (m2:Medication {medication_id:2005})
 CREATE (m1)-[:INTERACTS_WITH {severity:'major',    evidence_level:'high',     description:'NSAIDs inhibit platelet function and displace warfarin from plasma proteins, raising INR unpredictably'}]->(m2);
 
-// Warfarin + Ciprofloxacin — major CYP inhibition
+// Warfarin + Ciprofloxacin - major CYP inhibition
 MATCH (m1:Medication {medication_id:2005}), (m2:Medication {medication_id:2015})
 CREATE (m1)-[:INTERACTS_WITH {severity:'major',    evidence_level:'high',     description:'Ciprofloxacin inhibits warfarin metabolism via CYP2C9, causing supratherapeutic INR'}]->(m2);
 MATCH (m1:Medication {medication_id:2015}), (m2:Medication {medication_id:2005})
 CREATE (m1)-[:INTERACTS_WITH {severity:'major',    evidence_level:'high',     description:'Ciprofloxacin inhibits warfarin metabolism via CYP2C9, causing supratherapeutic INR'}]->(m2);
 
-// Metoprolol + Amlodipine — moderate additive hypotension
+// Metoprolol + Amlodipine - moderate additive hypotension
 MATCH (m1:Medication {medication_id:2009}), (m2:Medication {medication_id:2010})
 CREATE (m1)-[:INTERACTS_WITH {severity:'moderate', evidence_level:'moderate', description:'Additive blood-pressure lowering effect; monitor for symptomatic hypotension'}]->(m2);
 MATCH (m1:Medication {medication_id:2010}), (m2:Medication {medication_id:2009})
 CREATE (m1)-[:INTERACTS_WITH {severity:'moderate', evidence_level:'moderate', description:'Additive blood-pressure lowering effect; monitor for symptomatic hypotension'}]->(m2);
 
-// Aspirin + Clopidogrel — moderate dual antiplatelet
+// Aspirin + Clopidogrel - moderate dual antiplatelet
 MATCH (m1:Medication {medication_id:2012}), (m2:Medication {medication_id:2018})
 CREATE (m1)-[:INTERACTS_WITH {severity:'moderate', evidence_level:'high',     description:'Dual antiplatelet therapy increases bleeding risk; indicated post-ACS with close monitoring'}]->(m2);
 MATCH (m1:Medication {medication_id:2018}), (m2:Medication {medication_id:2012})
 CREATE (m1)-[:INTERACTS_WITH {severity:'moderate', evidence_level:'high',     description:'Dual antiplatelet therapy increases bleeding risk; indicated post-ACS with close monitoring'}]->(m2);
 
-// Lisinopril + Furosemide — moderate first-dose hypotension
+// Lisinopril + Furosemide - moderate first-dose hypotension
 MATCH (m1:Medication {medication_id:2001}), (m2:Medication {medication_id:2017})
 CREATE (m1)-[:INTERACTS_WITH {severity:'moderate', evidence_level:'moderate', description:'Combined ACE inhibitor and loop diuretic can cause acute hypotension on initiation'}]->(m2);
 MATCH (m1:Medication {medication_id:2017}), (m2:Medication {medication_id:2001})
 CREATE (m1)-[:INTERACTS_WITH {severity:'moderate', evidence_level:'moderate', description:'Combined ACE inhibitor and loop diuretic can cause acute hypotension on initiation'}]->(m2);
 
+// Simvastatin + Ciprofloxacin — moderate (myopathy / rhabdomyolysis risk)
+// Ciprofloxacin inhibits CYP3A4, raising simvastatin plasma levels
+MATCH (m1:Medication {medication_id:2016}), (m2:Medication {medication_id:2015})
+CREATE (m1)-[:INTERACTS_WITH {severity:'moderate', evidence_level:'moderate', description:'Ciprofloxacin inhibits CYP3A4-mediated simvastatin metabolism, increasing myopathy and rhabdomyolysis risk'}]->(m2);
+MATCH (m1:Medication {medication_id:2015}), (m2:Medication {medication_id:2016})
+CREATE (m1)-[:INTERACTS_WITH {severity:'moderate', evidence_level:'moderate', description:'Ciprofloxacin inhibits CYP3A4-mediated simvastatin metabolism, increasing myopathy and rhabdomyolysis risk'}]->(m2);
+
+// Metformin + Furosemide — moderate (loop diuretic reduces metformin clearance)
+// Furosemide competes for renal tubular secretion, raising metformin concentration
+MATCH (m1:Medication {medication_id:2002}), (m2:Medication {medication_id:2017})
+CREATE (m1)-[:INTERACTS_WITH {severity:'moderate', evidence_level:'moderate', description:'Furosemide competes for renal tubular secretion with metformin, potentially raising plasma metformin levels and lactic acidosis risk'}]->(m2);
+MATCH (m1:Medication {medication_id:2017}), (m2:Medication {medication_id:2002})
+CREATE (m1)-[:INTERACTS_WITH {severity:'moderate', evidence_level:'moderate', description:'Furosemide competes for renal tubular secretion with metformin, potentially raising plasma metformin levels and lactic acidosis risk'}]->(m2);
+
+// Warfarin + Amoxicillin — moderate (gut flora disruption elevates INR)
+// Antibiotic reduces vitamin K-producing gut bacteria, potentiating anticoagulation
+MATCH (m1:Medication {medication_id:2005}), (m2:Medication {medication_id:2006})
+CREATE (m1)-[:INTERACTS_WITH {severity:'moderate', evidence_level:'moderate', description:'Amoxicillin disrupts vitamin K-producing gut flora, potentiating warfarin anticoagulation and increasing bleeding risk'}]->(m2);
+MATCH (m1:Medication {medication_id:2006}), (m2:Medication {medication_id:2005})
+CREATE (m1)-[:INTERACTS_WITH {severity:'moderate', evidence_level:'moderate', description:'Amoxicillin disrupts vitamin K-producing gut flora, potentiating warfarin anticoagulation and increasing bleeding risk'}]->(m2);
+
+// Prednisone + Furosemide — moderate (additive electrolyte depletion)
+// Both cause hypokalemia independently; concurrent use compounds the risk
+MATCH (m1:Medication {medication_id:2008}), (m2:Medication {medication_id:2017})
+CREATE (m1)-[:INTERACTS_WITH {severity:'moderate', evidence_level:'moderate', description:'Both agents independently cause hypokalemia; concurrent use compounds electrolyte depletion and increases arrhythmia risk'}]->(m2);
+MATCH (m1:Medication {medication_id:2017}), (m2:Medication {medication_id:2008})
+CREATE (m1)-[:INTERACTS_WITH {severity:'moderate', evidence_level:'moderate', description:'Both agents independently cause hypokalemia; concurrent use compounds electrolyte depletion and increases arrhythmia risk'}]->(m2);
+
 // =============================================================
-// SECTION 12 — CONTRAINDICATED_IN RELATIONSHIPS
+// SECTION 8 - CONTRAINDICATED_IN RELATIONSHIPS
 // =============================================================
 
 MATCH (m:Medication {medication_id:2007}), (d:Disease {disease_id:106})
@@ -333,7 +328,7 @@ MATCH (m:Medication {medication_id:2017}), (d:Disease {disease_id:102})
 CREATE (m)-[:CONTRAINDICATED_IN {severity:'caution',         evidence_level:'moderate', reason:'Loop diuretics can impair insulin secretion and worsen glycemic control'}]->(d);
 
 // =============================================================
-// SECTION 13 — MONITORS RELATIONSHIPS (Medication → LabTest)
+// SECTION 9 - MONITORS RELATIONSHIPS (Medication → LabTest)
 // =============================================================
 
 MATCH (m:Medication {medication_id:2005}), (l:LabTest {test_id:401})
@@ -358,5 +353,5 @@ MATCH (m:Medication {medication_id:2011}), (l:LabTest {test_id:407})
 CREATE (m)-[:MONITORS {monitoring_frequency:'every 6-12 months', reason:'Monitor thyroid hormone levels to adjust replacement dosing'}]->(l);
 
 // =============================================================
-// END OF SEED SCRIPT
+// END OF SCRIPT
 // =============================================================
