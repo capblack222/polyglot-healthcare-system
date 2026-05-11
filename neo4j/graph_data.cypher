@@ -350,7 +350,7 @@ MATCH (m:Medication {medication_id:2016}), (l:LabTest {test_id:406})
 CREATE (m)-[:MONITORS {monitoring_frequency:'every 6-12 months', reason:'Monitor LDL-C response to statin therapy'}]->(l);
 
 MATCH (m:Medication {medication_id:2011}), (l:LabTest {test_id:407})
-CREATE (m)-[:MONITORS {monitoring_frequency:'every 6-12 months', reason:'Monitor thyroid hormone levels to adjust replacement dosing'}]->(l);
+CREATE (m)-[:MONITORS {monitoring_frequency:'every 6-12 months', reason:'Monitor thyroid hormone levels to adjust replacement dosing'}]->(l)
 
 // =============================================================
 // END OF SCRIPT
