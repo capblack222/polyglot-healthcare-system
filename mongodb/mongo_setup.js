@@ -1,3 +1,4 @@
+use("healthcare_management");
 
 /* =========================================================
    CLINICAL NOTES (5-year TTL, text index, vitals embedded)
@@ -179,7 +180,7 @@ db.createCollection("care_plans", {
           items: {
             bsonType: "object",
             properties: {
-              author_id: { bsonType: "int" },
+              provider_id: { bsonType: "int" },
               timestamp: { bsonType: "date" },
               note: { bsonType: "string" }
             }
@@ -222,7 +223,7 @@ db.createCollection("patient_surveys", {
           items: {
             bsonType: "object",
             properties: {
-              author_id: { bsonType: "int" },
+              provider_id: { bsonType: "int" },
               timestamp: { bsonType: "date" },
               note: { bsonType: "string" }
             }
@@ -263,7 +264,7 @@ db.createCollection("telemedicine_sessions", {
       ],
       properties: {
         mrn: {
-          bsonType: "int",
+          bsonType: "string",
           description: "References PostgreSQL patient MRN"
         },
         provider_id: {
@@ -338,6 +339,6 @@ db.telemedicine_sessions.createIndex({ provider_id: 1, session_start: -1 });
 db.telemedicine_sessions.createIndex({ status: 1 });
 db.telemedicine_sessions.createIndex({ "clinical_context.reason_for_visit": "text" });
 db.telemedicine_sessions.createIndex(
-  { completed_at: 1 },
+  { session_start: 1 },
   { expireAfterSeconds: 60 * 60 * 24 * 365 * 15 }
 );

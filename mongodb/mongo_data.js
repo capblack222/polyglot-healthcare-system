@@ -27,7 +27,7 @@ const PLAN_TYPES = ["diabetes_management", "hypertension", "post_op_recovery", "
 const SURVEY_STATUS = ["completed", "in-progress", "not-started"];
 const VISIT_TYPES = ["initial", "follow-up", "urgent", "consult"];
 
-const mrns = Array.from({ length: 400 }, (_, i) => makeMRN(i));
+const mrns = Array.from({ length: 110 }, (_, i) => makeMRN(i));
 
 // ---------- Clinical Notes (300) ----------
 const complaints = [
@@ -102,8 +102,8 @@ for (let i = 0; i < 300; i++) {
 
   realisticNotes.push({
     mrn: randChoice(mrns),
-    provider_id: randInt(1, 25),
-    appointment_id: randInt(1000, 9000),
+    provider_id: randInt(1, 35),
+    appointment_id: randInt(1, 230),
     encounter_date: randomDateWithinYears(5),
     last_updated: new Date(),
     note_type: randChoice(NOTE_TYPES),
@@ -145,7 +145,7 @@ for (let i = 0; i < 200; i++) {
     study_date: randomDateWithinYears(10),
     modality: randChoice(MODALITIES),
     body_part: randChoice(BODY_PARTS),
-    order_id: randInt(5000, 9000),
+    order_id: randInt(1, 100),
     study_description: "Diagnostic imaging for evaluation.",
     dicom_metadata: {
       study_uid: "1.2.840." + randInt(100000, 999999),
@@ -154,7 +154,7 @@ for (let i = 0; i < 200; i++) {
       slice_thickness: 1 + Math.random() * 2
     },
     radiologist_report: {
-      provider_id: randInt(1, 15),
+      provider_id: randInt(1, 35),
       findings: "No acute abnormality detected.",
       impression: "Normal study.",
       critical_finding: false
@@ -168,7 +168,7 @@ let carePlans = [];
 for (let i = 0; i < 100; i++) {
   carePlans.push({
     mrn: randChoice(mrns),
-    provider_id: randInt(1, 20),
+    provider_id: randInt(1, 35),
     creation_date: randomDateWithinYears(3),
     status: randChoice(["active", "inactive", "draft", "completed"]),
     priority: randChoice(["high", "medium", "low"]),
@@ -177,7 +177,7 @@ for (let i = 0; i < 100; i++) {
       icd10_code: "I10",
       description: "Hypertension",
       diagnosed_on: randomDateWithinYears(5),
-      provider_id: randInt(1, 20)
+      provider_id: randInt(1, 35)
     },
     goals: [{
       goal_id: "goal_" + i,
@@ -187,7 +187,7 @@ for (let i = 0; i < 100; i++) {
       metrics: { systolic_target: 120 }
     }],
     notes: [{
-      author_id: randInt(1, 20),
+      provider_id: randInt(1, 35),
       timestamp: new Date(),
       note: "Patient progressing toward goals."
     }]
@@ -200,7 +200,7 @@ let surveys = [];
 for (let i = 0; i < 200; i++) {
   surveys.push({
     mrn: randChoice(mrns),
-    ordered_by: randInt(1, 25),
+    ordered_by: randInt(1, 35),
     administered_by: randChoice(["self", "oral"]),
     language: randChoice(["en", "es", "fr", "zh"]),
     started_at: randomDateWithinYears(5),
@@ -210,7 +210,7 @@ for (let i = 0; i < 200; i++) {
     responses: [{ q: 1, a: randInt(0, 3) }],
     scoring: { total: randInt(0, 27) },
     notes: [{
-      author_id: randInt(1, 20),
+      provider_id: randInt(1, 35),
       timestamp: new Date(),
       note: "Survey reviewed."
     }]
@@ -226,8 +226,8 @@ for (let i = 0; i < 200; i++) {
 
   sessions.push({
     mrn: randChoice(mrns),
-    provider_id: randInt(1, 25),
-    appointment_id: randInt(1000, 5000),
+    provider_id: randInt(1, 35),
+    appointment_id: randInt(1, 230),
     session_start: start,
     session_end: end,
     duration_seconds: Math.floor((end - start) / 1000),

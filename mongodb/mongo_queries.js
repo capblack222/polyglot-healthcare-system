@@ -145,34 +145,34 @@ db.clinical_notes.aggregate([
 // Sample Results: first 3 documents 
 /*
     {
-        _id: ObjectId('6a020161698583339e3d88ba'),
-        mrn: '1000000087',
-        provider_id: 19,
-        chief_complaint: 'Chest pain with exertion',
-        assessment: 'Hypertension, suboptimally controlled',
-        plan: 'Recommend physical therapy and NSAIDs.',
-        findings: 'Irregular heart rhythm noted on auscultation.',
-        score: 2
-    },
-    {
-        _id: ObjectId('6a020161698583339e3d89d3'),
-        mrn: '1000000278',
-        provider_id: 25,
-        chief_complaint: 'Chest pain with exertion',
-        assessment: 'Hypertension, suboptimally controlled',
-        plan: 'Recommend physical therapy and NSAIDs.',
-        findings: 'Mild wheezing noted in lower lobes.',
-        score: 2
-    },
-    {
-        _id: ObjectId('6a020161698583339e3d8958'),
-        mrn: '1000000109',
+        _id: ObjectId('6a037d48c53f2c08253d89bc'),
+        mrn: '1000000075',
         provider_id: 18,
         chief_complaint: 'Chest pain with exertion',
-        assessment: 'Hypertension, suboptimally controlled',
-        plan: 'Lifestyle modification counseling provided.',
-        findings: 'Swelling and bruising over right knee.',
-        score: 2
+        assessment: 'Type 2 diabetes mellitus, stable',
+        plan: 'Continue current medications and monitor symptoms.',
+        findings: 'Normal neurological exam.',
+        score: 1.3333333333333333
+    },
+    {
+        _id: ObjectId('6a037d48c53f2c08253d8975'),
+        mrn: '1000000193',
+        provider_id: 7,
+        chief_complaint: 'Chest pain with exertion',
+        assessment: 'Acute bronchitis',
+        plan: 'Prescribe short course of antibiotics and follow-up in 1 week.',
+        findings: 'Abdomen soft, mild tenderness in RUQ.',
+        score: 1.3333333333333333
+    },
+    {
+        _id: ObjectId('6a037d48c53f2c08253d89b6'),
+        mrn: '1000000051',
+        provider_id: 24,
+        chief_complaint: 'Chest pain with exertion',
+        assessment: 'Type 2 diabetes mellitus, stable',
+        plan: 'Refer to behavioral health specialist.',
+        findings: 'Mild wheezing noted in lower lobes.',
+        score: 1.3333333333333333
     }
 */
 
