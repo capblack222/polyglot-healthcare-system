@@ -62,33 +62,33 @@
 ### Python Application 
 | Task     | Team Member      | Time Spent (hrs) | 
 | ------------- | ------------- |-- | 
-| DB Connection Configuration | -- | -- | 
-| Repo Classes | -- | -- | 
-| CLI operations | -- | -- | 
-| prescription safety checks | -- | -- | 
+| DB Connection Configuration | Rozan | 1 | 
+| Repo Classes | Rozan | 1 | 
+| CLI operations | Rozan | 2 | 
+| service classes | Rozan | 2 | 
 
 ### Deployment
 | Task     | Team Member      | Time Spent (hrs) | 
 | ------------- | ------------- |-- | 
-| docker-compose.yml | -- | -- | 
-| Dockerfile | -- | -- | 
-| Functional Build | -- | -- | 
+| docker-compose.yml | Rozan | 0.5 | 
+| Dockerfile | Rozan | 0.5 | 
+| Functional Build | Rozan | 1 | 
 
 ### Final Report 
 | Task     | Team Member      | Time Spent (hrs) | 
 | ------------- | ------------- |-- | 
 | Executive Summary | -- | -- | 
 | Data Partitioning Section | -- | -- | 
-| Architecture Section w Diagram | -- | -- | 
-| Database Design | -- | -- | 
-| Clinical Decision Support | -- | -- | 
-| Lessons Learned | -- | -- | 
+| Architecture Section w Diagram | Rozan | 1 | 
+| Database Design | -- | 1 | 
+| Clinical Decision Support | -- | 1 | 
+| Lessons Learned | -- | 0.5 | 
 | Compilation and Editing | -- | -- |
 
 ### Supporting Files
 | Task     | Team Member      | Time Spent (hrs) | 
 | ------------- | ------------- |-- | 
-| README.md | -- | -- | 
+| README.md | Rozan | 0.5 | 
 | requirements.txt | -- | -- |  
 | .env.example | Lily | .25 |
 | .env | Lily | .25 |
