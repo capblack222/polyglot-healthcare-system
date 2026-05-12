@@ -5,11 +5,8 @@ from datetime import date
 def mongo_important_fields():
     return [
         "chief_complaint",
-        "reason_for_consultation",
         "assessment",
-        "findings",
         "plan",
-        "recommendations",
         "urgency",
     ]
 
@@ -49,3 +46,18 @@ def normalize(result):
             return result
 
     return result
+
+def validate_empty(field, value):
+    if value:
+        return True
+    print(f"{field} cannot be empty")
+
+def isOnlyTenDigits(field, value):
+    if value.isdigit() and len(value) == 10:
+        return True
+    print(f"{field} has to contain exactly 10 digits")
+
+def isOnlyDigits(field, value):
+    if value.isdigit():
+        return True
+    print(f"{field} has to contain only numbers")

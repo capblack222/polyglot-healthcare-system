@@ -5,6 +5,6 @@ class ClinicalNotesRepository(MongoBaseRepository):
 
     def find_by_patient(self, mrn: str, limit: int):
         return self._find_all(
-            {"mrn": int(mrn)},
+            {"mrn": mrn},
             limit=limit
         )

@@ -22,23 +22,30 @@ def main() -> None:
         
         if choice == "1":
             mrn = input("\nEnter MRN: ").strip()
-            _call_function("Patient Record", patient_service.get_patient_by_mrn, mrn)
+            if helper.validate_empty("MRN", mrn) and helper.isOnlyTenDigits("MRN", mrn):
+                _call_function("Patient Record", patient_service.get_patient_by_mrn, mrn)
         elif choice == "2":
             provider_id = input("\nEnter Provider ID: ").strip()
-            _call_function(f"Appointments for Provider {provider_id}", provider_service.show_appointments, provider_id)
+            if helper.validate_empty("Provider ID", provider_id) and helper.isOnlyDigits("Provider ID", provider_id):
+               _call_function(f"Appointments for Provider {provider_id}", provider_service.show_appointments, provider_id)
         elif choice == "3":
             _call_function("Dashboard Results", dashboard_service.main)
         elif choice == "4":
             npi = input("\nEnter NPI: ").strip()
-            _call_function("Provider Details", provider_service.get_provider_by_npi, npi)
+            if helper.validate_empty("NPI", npi) and helper.isOnlyTenDigits("NPI", npi):
+                _call_function("Provider Details", provider_service.get_provider_by_npi, npi)
         elif choice == "5":
             mrn = input("\nEnter MRN: ").strip()
-            _call_function("Patient Complete Record", patient_service.get_complete_record, mrn)
+            if helper.validate_empty("MRN", mrn) and helper.isOnlyTenDigits("MRN", mrn):
+                _call_function("Patient Complete Record", patient_service.get_complete_record, mrn)
         elif choice == "6":
             mrn = input("\nEnter MRN: ").strip()
-            medication = input("Enter Medication: ").strip()
-            dosage = input("Enter Dosage: ").strip()
-            _call_function("Prescription Safety Check", prescription_service.check_safety, mrn, medication, dosage)
+            if helper.validate_empty("MRN", mrn) and helper.isOnlyTenDigits("MRN", mrn):
+                medication = input("Enter Medication: ").strip()
+                if helper.validate_empty("Medication", medication):  
+                    dosage = input("Enter Dosage: ").strip()
+                    if helper.validate_empty("Dosage", dosage):
+                        _call_function("Prescription Safety Check", prescription_service.check_safety, mrn, medication, dosage)
         elif choice == "7":
             print("Exiting...")
             break
@@ -124,7 +131,8 @@ def _print_complete_record(data: dict, mrn: str) -> None:
             print(f"    {i}. Order {order_id} — {lab_priority} — {is_completed} — ordered on {date_ordered}")
 
     notes = data.get("clinical_notes", [])
-    print("\n── MongoDB: Recent Clinical Notes " + "─" * 26)
+    plans = data.get("care_plans", [])
+    print("\n── MongoDB: Recent Clinical Notes and Care Plans " + "─" * 26)
     print(f"  Notes Found: {len(notes)}")
 
     if notes:
@@ -134,10 +142,14 @@ def _print_complete_record(data: dict, mrn: str) -> None:
             enc_date = helper.format_scalar(note.get("encounter_date"))
 
             print(f"\n  {enc_date} | {note_type} | Provider: {provider}")
-
             for field in helper.mongo_important_fields():
                 if note.get(field):
                     print(f"    {helper.format_label(field)}: {note[field]}")
+
+    print(f"\n  Plans Found: {len(plans)}")
+    if plans:
+        for i, p in enumerate(plans, 1):
+            print(f"    {i}. Plan Type: {p.get("care_plan_type")} — Priority: {p.get("priority")} — Status: {p.get("status")}")
 
     alerts = data.get("safety_alerts", [])
     print("\n── Neo4j: Drug Interaction Check " + "─" * 27)

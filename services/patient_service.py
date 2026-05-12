@@ -14,6 +14,7 @@ from repositories.postgres.appointment_repo import AppointmentRepository
 from repositories.postgres.lab_order_repo import LabOrderRepository
 from repositories.postgres.medication_repo import MedicationRepository
 from repositories.mongodb.clinical_notes_repo import ClinicalNotesRepository
+from repositories.mongodb.care_plans_repo import CarePlansRepository
 from repositories.neo4j.knowledge_graph_repository import KnowledgeGraphRepository
 
 class PatientService:
@@ -27,6 +28,7 @@ class PatientService:
         self._lab_order_repo = LabOrderRepository()
         self._medication_repo = MedicationRepository()
         self._clinical_notes_repo = ClinicalNotesRepository()
+        self._care_plans_repo = CarePlansRepository()
         self._neo4j_repo = KnowledgeGraphRepository()
 
     def get_patient_by_mrn(self, mrn: str) -> dict:
@@ -64,6 +66,9 @@ class PatientService:
         for note in notes:
             if note.get("provider_id"):
                 self._add_provider_details(note.get("provider_id"), note)
+        
+        plans = self._care_plans_repo.find_by_patient(mrn, limit=10)
+
         interaction_alerts = self._neo4j_repo.get_drug_interactions(
             med_names
         )
@@ -74,6 +79,7 @@ class PatientService:
             "active_prescriptions": active_prescriptions,
             "labs": lab_orders,
             "clinical_notes": notes,
+            "care_plans": plans,
             "safety_alerts": interaction_alerts,
         }    
 

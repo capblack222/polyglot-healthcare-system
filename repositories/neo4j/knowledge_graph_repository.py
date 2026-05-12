@@ -18,7 +18,7 @@ class KnowledgeGraphRepository(Neo4jBaseRepository):
     
     def get_interactions_for_medication(self, med_name: str, other_med_names: list[str]):
         query = """
-        MATCH (m:Medication {name: $med_name})-[r:INTERACTS_WITH]-(other:Medication)
+        MATCH (m:Medication {name: $med_name})-[r:INTERACTS_WITH]->(other:Medication)
         WHERE other.name IN $other_med_names
         AND other.name <> $med_name
         RETURN
