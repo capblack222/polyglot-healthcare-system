@@ -163,9 +163,9 @@ for (let i = 0; i < 200; i++) {
 }
 db.medical_images_metadata.insertMany(images);
 
-// ---------- Care Plans (100) ----------
+// ---------- Care Plans (200) ----------
 let carePlans = [];
-for (let i = 0; i < 100; i++) {
+for (let i = 0; i < 200; i++) {
   carePlans.push({
     mrn: randChoice(mrns),
     provider_id: randInt(1, 35),
