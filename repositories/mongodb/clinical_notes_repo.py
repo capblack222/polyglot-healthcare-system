@@ -6,5 +6,6 @@ class ClinicalNotesRepository(MongoBaseRepository):
     def find_by_patient(self, mrn: str, limit: int):
         return self._find_all(
             {"mrn": mrn},
+            sort=[("encounter_date", -1)],
             limit=limit
         )
