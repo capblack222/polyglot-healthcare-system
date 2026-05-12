@@ -350,7 +350,13 @@ MATCH (m:Medication {medication_id:2016}), (l:LabTest {test_id:406})
 CREATE (m)-[:MONITORS {monitoring_frequency:'every 6-12 months', reason:'Monitor LDL-C response to statin therapy'}]->(l);
 
 MATCH (m:Medication {medication_id:2011}), (l:LabTest {test_id:407})
-CREATE (m)-[:MONITORS {monitoring_frequency:'every 6-12 months', reason:'Monitor thyroid hormone levels to adjust replacement dosing'}]->(l)
+CREATE (m)-[:MONITORS {monitoring_frequency:'every 6-12 months', reason:'Monitor thyroid hormone levels to adjust replacement dosing'}]->(l);
+
+// Adding postgres to neo4j relationship matches:
+MATCH (m:Medication {medication_id:2004}) SET m.name = 'Albuterol inhaler';
+MATCH (m:Medication {medication_id:2009}) SET m.name = 'Metoprolol succinate';
+MATCH (m:Medication {medication_id:2013}) SET m.name = 'Insulin glargine';
+MATCH (m:Medication {medication_id:2014}) SET m.name = 'Fluticasone nasal spray';
 
 // =============================================================
 // END OF SCRIPT
