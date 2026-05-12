@@ -1,5 +1,5 @@
 from models.prescription import Prescription
-from repositories.base_repository import BaseRepository
+from repositories.postgres.base_repository import BaseRepository
 
 
 class PrescriptionRepository(BaseRepository):

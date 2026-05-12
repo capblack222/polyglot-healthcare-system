@@ -1,13 +1,13 @@
 """
-ENPM818T_Healthcare_Team4/src/services/dashboard_service.py
+ENPM818T_Healthcare_Team4/services/dashboard_service.py
 Implements business logic for dashboard-related operations.
 Translates database exceptions into domain errors (ValueError) for the CLI.
 """
 
 from psycopg import OperationalError, InterfaceError
-from repositories.patient_repo import PatientRepository
-from repositories.appointment_repo import AppointmentRepository
-from repositories.prescription_repo import PrescriptionRepository
+from repositories.postgres.patient_repo import PatientRepository
+from repositories.postgres.appointment_repo import AppointmentRepository
+from repositories.postgres.prescription_repo import PrescriptionRepository
 
 class DashboardService:
 

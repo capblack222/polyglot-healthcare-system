@@ -1,5 +1,5 @@
 from models.appointment import Appointment
-from repositories.base_repository import BaseRepository
+from repositories.postgres.base_repository import BaseRepository
 
 
 class AppointmentRepository(BaseRepository):

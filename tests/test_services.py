@@ -1,6 +1,5 @@
 """
 Test suite for service classes.
-pytest tests/ --cov=src --cov-report=html
 """
 
 from psycopg import OperationalError, InterfaceError

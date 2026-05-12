@@ -1,9 +1,11 @@
-# Healthcare Management System - for GP2
+# Healthcare Management System - for GP3
 
-This project implements a comprehensive healthcare database system using PostgreSQL and Python. It translates a conceptual healthcare design into a fully functional database with realistic synthetic data, supports clinical and administrative queries, and provides a menu-driven command-line interface for interaction.
+This project implements a comprehensive healthcare database system using PostgreSQL, MongoDB, Neo4j and Python. It translates a conceptual healthcare design into a fully functional polyglot database system with realistic synthetic data, supports clinical and administrative queries, and provides a menu-driven command-line interface for interaction.
 
 ![Python](https://img.shields.io/badge/Python-3.10+-blue)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-blue)
+![Neo4j](https://img.shields.io/badge/Neo4j-Graph%20DB-008CC1?logo=neo4j&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-NoSQL-47A248?logo=mongodb&logoColor=white)
 ![CLI](https://img.shields.io/badge/Interface-CLI-green)
 
 ---
@@ -60,6 +62,9 @@ Make sure the following are installed on your system:
 * **Python 3.9+**
 * **PostgreSQL 13+**
 * `pip` (Python package manager)
+* **Docker Desktop**
+* **Neo4j Desktop**
+* **MongoDB** and **MongoDB Server**
 
 ---
 
@@ -261,23 +266,40 @@ This layered architecture ensures separation of concerns, maintainability, and s
 
 ```
 ENPM818T_Healthcare_Team4/
-├──src/
-│    ├── models/                    # Data classes for entities
-│    ├── config/                    # Database connection details
-│    ├── repositories/              # SQL queries and CRUD operations
-│    ├── services/                  # Business logic layer
-│    ├── cli/                       # CLI interface
-│    └── main.py                    # Starting point of the application
+├──config/
+│    ├── database.py                # PostgreSQL Database connection details
+│    ├── mongodb.py                 # MongoDB Database connection details
+│    └── neo4j_config.py            # Neo4j Database connection details
 │
 ├── postgresql/
-│    ├── schema.sql                 # Database schema
-│    ├── data.sql                   # Sample data
+│    ├── 01-schema.sql              # Database schema
+│    ├── 02-data.sql                # Sample data
 │    └── queries.sql                # Sample queries
-│
+|
+├── mongodb/
+│    ├── mongo_setup.js             # Database schema
+│    ├── mongo_data.js              # Sample data
+│    └── mongo_queries.js           # Sample queries
+|
+├── neo4j/
+│    ├── graph_setup.cypher         # Database schema
+│    ├── graph_data.cypher          # Sample data
+│    └── graph_queries.cypher       # Sample queries
+|
 ├── tests/
 │    ├── test_services.py           # Testing scripts for services
 │    └── test_repositories.py       # Testing scripts for Repositories
-├── .env.example                    # Example Environment variables store
+|
+├── repositories/
+│    ├── mongodb/                   # mongodb repository
+│    ├── neo4j/                     # neo4j cypher queries
+│    └── postgres/                  # SQL queries and CRUD operations
+|
+├── main.py                         # Starting point of the application
+├── cli/                            # CLI interface
+├── services/                       # Business logic layer
+├── models                          # Data classes for entities
+├── .env                            # Environment variables store
 ├── requirements.txt
 ├── team_contributions.md           # Contributions made by each team member
 └── README.md
@@ -285,12 +307,26 @@ ENPM818T_Healthcare_Team4/
 
 ---
 
-## ▶️ Running the Application
+## ▶️ Running the Application using Docker
 
-Run the CLI interface:
+The application exposes a unified CLI that connects to all three databases through one interface. Users can perform transactional operations, review document based clinical data and run graph traversal safety checks without switching tools or querying each database manually. The whole application has been dockerized for ease of deployment. Follow the below commands to run the application.
 
+In the root directory, run the following commands
+
+1. Build docker containers
 ```bash
-python src/main.py
+docker-compose up --build
+```
+
+2. In a new terminal run the interactive CLI
+```bash
+docker-compose attach app
+```
+Note: By the time the above command is run, the menu options will already have been logged. Therefore, click enter to see the options again.
+
+3. To stop docker containers and clean the database data
+```bash
+docker-compose down -v
 ```
 
 The CLI provides the following options:
@@ -299,6 +335,8 @@ The CLI provides the following options:
 * Provider appointments
 * Dashboard analytics
 * Provider search by NPI
+* Complete patient record
+* Prescription safety check
 * Exit the application
 
 ---

@@ -1,4 +1,3 @@
-.env
 __pycache__/
 *.pyc
 *.pyo
@@ -10,3 +9,5 @@ venv/
 htmlcov/
 # Ignoring Mac specific files
 .DS_Store
+
+.idea

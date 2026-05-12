@@ -1,5 +1,5 @@
 """
-ENPM818T_Healthcare_Team4/src/config/database.py
+ENPM818T_Healthcare_Team4/config/database.py
 Defines DatabaseConfig class to manage PostgreSQL connection pool using psycopg_pool.
 """
 

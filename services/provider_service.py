@@ -1,13 +1,13 @@
 """
-ENPM818T_Healthcare_Team4/src/services/provider_service.py
+ENPM818T_Healthcare_Team4/services/provider_service.py
 Implements business logic for provider-related operations.
 Translates database exceptions into domain errors (ValueError) for the CLI.
 """
 
 from dataclasses import is_dataclass, asdict
 from psycopg import OperationalError, InterfaceError
-from repositories.appointment_repo import AppointmentRepository
-from repositories.provider_repo import ProviderRepository
+from repositories.postgres.appointment_repo import AppointmentRepository
+from repositories.postgres.provider_repo import ProviderRepository
 
 class ProviderService:
 

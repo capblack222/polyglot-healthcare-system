@@ -7,19 +7,28 @@ Entry point. Responsibilities:
 """
 
 from config.database import DatabaseConfig
+from config.mongodb import MongoDBConfig
+from config.neo4j_config import Neo4jConfig
 from cli import main as cli_main
 
 
 def main() -> None:
     try:
         DatabaseConfig.initialize()
+        MongoDBConfig.initialize()
+        Neo4jConfig.initialize()
     except Exception as e:
         print(f"Failed to connect to the database: {e}")
+        DatabaseConfig.close()
+        MongoDBConfig.close()
+        Neo4jConfig.close()
         raise SystemExit(1)
     try:
         cli_main.main()
     finally:
         DatabaseConfig.close()
+        MongoDBConfig.close()
+        Neo4jConfig.close()
 
 
 

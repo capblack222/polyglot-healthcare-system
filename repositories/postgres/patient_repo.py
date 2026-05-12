@@ -1,5 +1,5 @@
 from models.patient import Patient
-from repositories.base_repository import BaseRepository
+from repositories.postgres.base_repository import BaseRepository
 
 
 class PatientRepository(BaseRepository):
