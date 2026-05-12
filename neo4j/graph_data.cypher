@@ -352,11 +352,28 @@ CREATE (m)-[:MONITORS {monitoring_frequency:'every 6-12 months', reason:'Monitor
 MATCH (m:Medication {medication_id:2011}), (l:LabTest {test_id:407})
 CREATE (m)-[:MONITORS {monitoring_frequency:'every 6-12 months', reason:'Monitor thyroid hormone levels to adjust replacement dosing'}]->(l);
 
-// Adding postgres to neo4j relationship matches:
-MATCH (m:Medication {medication_id:2004}) SET m.name = 'Albuterol inhaler';
-MATCH (m:Medication {medication_id:2009}) SET m.name = 'Metoprolol succinate';
-MATCH (m:Medication {medication_id:2013}) SET m.name = 'Insulin glargine';
-MATCH (m:Medication {medication_id:2014}) SET m.name = 'Fluticasone nasal spray';
+// Map Neo4j medication_id with the PostgreSQL medication_id
+MATCH (m:Medication {medication_id:2001}) SET m.medication_id = 1;
+MATCH (m:Medication {medication_id:2002}) SET m.medication_id = 5;
+MATCH (m:Medication {medication_id:2003}) SET m.medication_id = 8;
+MATCH (m:Medication {medication_id:2004}) SET m.medication_id = 16,  m.name = 'Albuterol inhaler';
+MATCH (m:Medication {medication_id:2005}) SET m.medication_id = 35;
+MATCH (m:Medication {medication_id:2006}) SET m.medication_id = 13;
+MATCH (m:Medication {medication_id:2007}) SET m.medication_id = 11;
+MATCH (m:Medication {medication_id:2008}) SET m.medication_id = 28;
+MATCH (m:Medication {medication_id:2009}) SET m.medication_id = 33, m.name = 'Metoprolol succinate';
+MATCH (m:Medication {medication_id:2010}) SET m.medication_id = 2;
+MATCH (m:Medication {medication_id:2011}) SET m.medication_id = 25;
+MATCH (m:Medication {medication_id:2012}) SET m.medication_id = 31;
+MATCH (m:Medication {medication_id:2013}) SET m.medication_id = 7,  m.name = 'Insulin glargine';
+MATCH (m:Medication {medication_id:2014}) SET m.medication_id = 17, m.name = 'Fluticasone nasal spray';
+// However, 
+// Neo4j 2015 Ciprofloxacin     = PG id -- NOT IN POSTGRES
+// Neo4j 2016 Simvastatin       = PG id -- NOT IN POSTGRES
+// So leaving it as is for time being.
+MATCH (m:Medication {medication_id:2017}) SET m.medication_id = 34;
+MATCH (m:Medication {medication_id:2018}) SET m.medication_id = 32
+
 
 // =============================================================
 // END OF SCRIPT
