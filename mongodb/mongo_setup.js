@@ -1,94 +1,112 @@
+use("healthcare_management");
 
-/* =========================
-   1) clinical_notes
-   ========================= */
+/* =========================================================
+   CLINICAL NOTES (5-year TTL, text index, vitals embedded)
+========================================================= */
+
 db.createCollection("clinical_notes", {
   validator: {
     $jsonSchema: {
       bsonType: "object",
-      required: ["mrn", "provider_id", "encounter_date", "note_type", "signed"],
+      required: ["mrn", "provider_id", "last_updated", "note_type", "urgency"],
       properties: {
-        mrn: { bsonType: "int", description: "PostgreSQL patient id" },
-        provider_id: { bsonType: "int", description: "PostgreSQL provider id" },
-        appointment_id: { bsonType: ["int", "null"] },
-        encounter_date: { bsonType: "date" },
+        mrn: { bsonType: "string", description: "Medical Record Number, References PostgreSQL" },
+        provider_id: { bsonType: "int", description: "References PostgreSQL provider id" },
+        appointment_id: { bsonType: ["int", "null"], description: "References PostgreSQL appointment id" },
+        encounter_date: { bsonType: ["date", "null"] },
+        last_updated: { bsonType: "date" },
         note_type: {
-          enum: ["progress_note", "consultation", "discharge_summary", "procedure_note", "ed_note"]
+          enum: ["progress_note", "consultation", "discharge_summary", "procedure_note"]
         },
         chief_complaint: { bsonType: ["string", "null"] },
-        review_of_systems: { bsonType: ["object", "null"] },
-        physical_exam: { bsonType: ["object", "null"] },
+        urgency: { enum: ["routine", "urgent", "stat"] },
+
+        review_of_systems: {bsonType: ["object", "null"] },
+
+        physical_exam: {
+          bsonType: ["object", "null"],
+          properties: {
+            vitals: {
+              bsonType: "object",
+              properties: {
+                bp_systolic: { bsonType: "int" },
+                bp_diastolic: { bsonType: "int" },
+                heart_rate: { bsonType: "int" },
+                temperature: { bsonType: ["double", "int"] }
+              }
+            },
+            findings: { bsonType: "string" }
+          }
+        },
+
         assessment: { bsonType: ["string", "null"] },
         plan: { bsonType: ["string", "null"] },
-
-        requesting_provider_id: { bsonType: ["int", "null"] },
-        reason_for_consultation: { bsonType: ["string", "null"] },
-        findings: { bsonType: ["string", "null"] },
-        recommendations: { bsonType: ["string", "null"] },
-        urgency: { enum: ["routine", "urgent", "stat", null] },
-
         icd10_codes: {
           bsonType: ["array", "null"],
           items: { bsonType: "string" }
         },
-        tags: {
-          bsonType: ["array", "null"],
-          items: { bsonType: "string" }
-        },
-        signed: { bsonType: "bool" },
+
+        signed: { bsonType: ["bool", "null"] },
         signed_date: { bsonType: ["date", "null"] },
-        created_at: { bsonType: ["date", "null"] },
-        updated_at: { bsonType: ["date", "null"] }
       }
     }
-  },
-  validationLevel: "strict",
-  validationAction: "error"
+  }, 
+    validationLevel: "strict",
+    validationAction: "error"
 });
 
-db.clinical_notes.createIndex({ mrn: 1, encounter_date: -1 });
-db.clinical_notes.createIndex({ provider_id: 1, encounter_date: -1 });
-db.clinical_notes.createIndex({ note_type: 1 });
-db.clinical_notes.createIndex({ icd10_codes: 1 });
+// Indexes
+db.clinical_notes.createIndex({ mrn: 1 });
+db.clinical_notes.createIndex({ provider_id: 1 });
+db.clinical_notes.createIndex({ last_updated: -1 });
+db.clinical_notes.createIndex({
+  chief_complaint: "text",
+  assessment: "text",
+  plan: "text",
+  "physical_exam.findings": "text"
+});
+db.clinical_notes.createIndex(
+  { last_updated: 1 },
+  { expireAfterSeconds: 60 * 60 * 24 * 365 * 5 }
+);
 
-/* =========================
-   2) medical_images_metadata
-   ========================= */
+/* =========================================================
+   MEDICAL IMAGES METADATA (10-year TTL)
+========================================================= */
+
 db.createCollection("medical_images_metadata", {
   validator: {
     $jsonSchema: {
       bsonType: "object",
       required: ["mrn", "study_date", "modality", "dicom_metadata"],
       properties: {
-        mrn: { bsonType: "int" },
-        order_id: { bsonType: ["int", "null"] },
+        mrn: { bsonType: "string", description: "References PostgreSQL patient id" },
         study_date: { bsonType: "date" },
-        modality: { enum: ["CT", "MRI", "XRAY", "US", "PET", "MAMMO", "NM"] },
-        body_part: { bsonType: ["string", "null"] },
-        study_description: { bsonType: ["string", "null"] },
+        modality: { bsonType: "string" },
+        body_part: { bsonType: "string" },
+        order_id: { bsonType: ["int", "null"], description: "References PostgreSQL order id" },
+        study_description: { bsonType: "string" },
+
         dicom_metadata: {
           bsonType: "object",
           required: ["study_uid"],
           properties: {
             study_uid: { bsonType: "string" },
-            accession_number: { bsonType: ["string", "null"] },
-            series_count: { bsonType: ["int", "null"] },
-            image_count: { bsonType: ["int", "null"] },
-            slice_thickness: { bsonType: ["double", "int", "null"] },
-            manufacturer: { bsonType: ["string", "null"] },
-            institution_name: { bsonType: ["string", "null"] }
+            series_count: { bsonType: "int" },
+            image_count: { bsonType: "int" },
+            slice_thickness: { bsonType: ["double", "int"] }
           }
         },
+
         radiologist_report: {
-          bsonType: ["object", "null"],
+          bsonType: "object",
           properties: {
-            provider_id: { bsonType: ["int", "null"] },
-            findings: { bsonType: ["string", "null"] },
-            impression: { bsonType: ["string", "null"] },
-            critical_finding: { bsonType: ["bool", "null"] }
+            provider_id: { bsonType: "int" },
+            findings: { bsonType: "string" },
+            impression: { bsonType: "string" },
+            critical_finding: { bsonType: "bool" }
           }
-        },
-        created_at: { bsonType: ["date", "null"] }
+        }
       }
     }
   },
@@ -96,185 +114,218 @@ db.createCollection("medical_images_metadata", {
   validationAction: "error"
 });
 
-db.medical_images_metadata.createIndex({ mrn: 1, study_date: -1 });
-db.medical_images_metadata.createIndex({ "dicom_metadata.study_uid": 1 }, { unique: true });
-db.medical_images_metadata.createIndex({ modality: 1, body_part: 1 });
+// Indexes
+db.medical_images_metadata.createIndex({ mrn: 1 });
+db.medical_images_metadata.createIndex({ study_date: -1 });
+db.medical_images_metadata.createIndex({ modality: 1 });
+db.medical_images_metadata.createIndex(
+  { study_date: 1 },
+  { expireAfterSeconds: 60 * 60 * 24 * 365 * 10 }
+);
 
-/* =========================
-   3) care_plans
-   ========================= */
+
+/* =========================================================
+   CARE PLANS (compound index)
+========================================================= */
+
 db.createCollection("care_plans", {
   validator: {
     $jsonSchema: {
       bsonType: "object",
-      required: ["mrn", "created_by", "created_at", "status"],
+      required: ["mrn", "provider_id", "creation_date", "status", "priority", "care_plan_type"],
       properties: {
-        mrn: { bsonType: "int" },
-        created_by: { bsonType: "int" },
-        created_at: { bsonType: "date" },
-        updated_at: { bsonType: ["date", "null"] },
-        status: { enum: ["draft", "active", "on_hold", "completed", "cancelled"] },
-        conditions: {
-          bsonType: ["array", "null"],
-          items: {
-            bsonType: "object",
-            properties: {
-              icd10_code: { bsonType: "string" },
-              disease_name: { bsonType: "string" }
-            }
+        mrn: { bsonType: "string", description: "References PostgreSQL patient id" },
+        provider_id: { bsonType: "int" },
+        creation_date: { bsonType: "date" },
+        status: { enum: ["active", "inactive", "draft", "completed"] },
+        priority: { enum: ["high", "medium", "low"] },
+        care_plan_type: { bsonType: "string" },
+
+        diagnosis: {
+          bsonType: ["object", "null"],
+          properties: {
+            icd10_code: { bsonType: "string" },
+            description: { bsonType: "string" },
+            diagnosed_on: { bsonType: "date" },
+            provider_id: { bsonType: "int" }
           }
         },
+
         goals: {
           bsonType: ["array", "null"],
           items: {
             bsonType: "object",
-            required: ["description", "target_date", "status"],
             properties: {
+              goal_id: { bsonType: "string" },
               description: { bsonType: "string" },
               target_date: { bsonType: "date" },
-              status: { enum: ["planned", "in_progress", "met", "not_met"] },
-              metrics: { bsonType: ["object", "null"] }
+              status: { bsonType: "string" },
+              metrics: { bsonType: "object" }
             }
           }
         },
-        interventions: {
+
+        protocol: {
+          bsonType: ["array", "null"],
+          items: { bsonType: "object" }
+        },
+
+        outcomes: {
+          bsonType: ["array", "null"],
+          items: { bsonType: "object" }
+        },
+
+        notes: {
           bsonType: ["array", "null"],
           items: {
             bsonType: "object",
-            required: ["type", "description"],
             properties: {
-              type: { enum: ["medication", "lifestyle", "procedure", "education", "follow_up"] },
-              description: { bsonType: "string" },
-              assigned_to: { bsonType: ["int", "null"] },
-              frequency: { bsonType: ["string", "null"] }
+              provider_id: { bsonType: "int" },
+              timestamp: { bsonType: "date" },
+              note: { bsonType: "string" }
             }
           }
-        },
-        review_dates: {
-          bsonType: ["array", "null"],
-          items: { bsonType: "date" }
         }
       }
     }
   },
-  validationLevel: "strict",
-  validationAction: "error"
+    validationLevel: "strict",
+    validationAction: "error"
 });
 
-db.care_plans.createIndex({ mrn: 1, status: 1 });
-db.care_plans.createIndex({ "conditions.icd10_code": 1 });
+// Indexes
+db.care_plans.createIndex({ mrn: 1, provider_id: 1, care_plan_type: 1});
 
-/* =========================
-   4) patient_surveys
-   ========================= */
+/* =========================================================
+   PATIENT SURVEYS (5-year TTL)
+========================================================= */
+
 db.createCollection("patient_surveys", {
   validator: {
     $jsonSchema: {
       bsonType: "object",
-      required: ["mrn", "survey_type", "submitted_at", "responses"],
+      required: ["mrn", "ordered_by", "language", "started_at", "status"],
       properties: {
-        mrn: { bsonType: "int" },
-        encounter_id: { bsonType: ["int", "null"] },
-        survey_type: { enum: ["PHQ-9", "GAD-7", "pain_scale", "fall_risk", "custom"] },
-        submitted_at: { bsonType: "date" },
-        administered_by: { bsonType: ["int", "null"] },
-        responses: {
-          bsonType: "array",
+        mrn: { bsonType: "string", description: "References PostgreSQL patient id" },
+        ordered_by: { bsonType: "int", description: "References PostgreSQL provider id" },
+        administered_by: { enum: ["self", "oral"] },
+        language: { enum: ["en", "es", "fr", "zh"] },
+        started_at: { bsonType: "date" },
+        completed_at: { bsonType: "date" },
+        status: { enum: ["completed", "in-progress", "not-started"] },
+
+        survey_meta: { bsonType: ["object", "null"] },
+        responses: { bsonType: ["array", "null"] },
+        scoring: { bsonType: ["object", "null"] },
+
+        notes: {
+          bsonType: ["array", "null"],
           items: {
             bsonType: "object",
-            required: ["question_id", "answer"],
             properties: {
-              question_id: { bsonType: "string" },
-              question_text: { bsonType: ["string", "null"] },
-              answer: {},
-              score: { bsonType: ["int", "double", "null"] }
+              provider_id: { bsonType: "int" },
+              timestamp: { bsonType: "date" },
+              note: { bsonType: "string" }
             }
-          }
-        },
-        score_summary: {
-          bsonType: ["object", "null"],
-          properties: {
-            total_score: { bsonType: ["int", "double", "null"] },
-            interpretation: { bsonType: ["string", "null"] }
           }
         }
       }
     }
-  },
-  validationLevel: "strict",
-  validationAction: "error"
+  }, 
+    validationLevel: "strict",
+    validationAction: "error"
 });
 
-db.patient_surveys.createIndex({ mrn: 1, submitted_at: -1 });
-db.patient_surveys.createIndex({ survey_type: 1 });
+// Indexes
+db.patient_surveys.createIndex({ mrn: 1, ordered_by: 1, started_at: -1 });
+db.patient_surveys.createIndex({ completed_at: -1 });
+db.patient_surveys.createIndex({ status: 1 });
+db.patient_surveys.createIndex(
+  { completed_at: 1 },
+  { expireAfterSeconds: 60 * 60 * 24 * 365 * 5 }
+);
 
-/* =========================
-   5) adverse_events
-   ========================= */
-db.createCollection("adverse_events", {
-  validator: {
-    $jsonSchema: {
-      bsonType: "object",
-      required: ["mrn", "event_date", "severity", "description"],
-      properties: {
-        mrn: { bsonType: "int" },
-        encounter_id: { bsonType: ["int", "null"] },
-        event_date: { bsonType: "date" },
-        detected_by: { bsonType: ["int", "null"] },
-        severity: { enum: ["mild", "moderate", "severe", "life_threatening"] },
-        description: { bsonType: "string" },
-        suspected_medications: {
-          bsonType: ["array", "null"],
-          items: {
-            bsonType: "object",
-            properties: {
-              medication_name: { bsonType: "string" },
-              rxnorm_code: { bsonType: ["string", "null"] },
-              dose: { bsonType: ["string", "null"] }
-            }
-          }
-        },
-        symptoms: {
-          bsonType: ["array", "null"],
-          items: { bsonType: "string" }
-        },
-        outcome: { bsonType: ["string", "null"] },
-        reported_to_fda: { bsonType: ["bool", "null"] },
-        created_at: { bsonType: ["date", "null"] }
-      }
-    }
-  },
-  validationLevel: "strict",
-  validationAction: "error"
-});
+/* =========================================================
+   TELEMEDICINE SESSIONS (15-year TTL)
+========================================================= */
 
-db.adverse_events.createIndex({ mrn: 1, event_date: -1 });
-db.adverse_events.createIndex({ severity: 1 });
-
-/* =========================
-   6) telemedicine_sessions
-   ========================= */
 db.createCollection("telemedicine_sessions", {
   validator: {
     $jsonSchema: {
       bsonType: "object",
-      required: ["mrn", "provider_id", "session_start", "platform", "status"],
+      required: [
+        "mrn",
+        "provider_id",
+        "session_start",
+        "status",
+        "consent",
+        "clinical_context",
+        "created_at"
+      ],
       properties: {
-        mrn: { bsonType: "int" },
-        provider_id: { bsonType: "int" },
-        appointment_id: { bsonType: ["int", "null"] },
+        mrn: {
+          bsonType: "string",
+          description: "References PostgreSQL patient MRN"
+        },
+        provider_id: {
+          bsonType: "int",
+          description: "References PostgreSQL provider id"
+        },
+        appointment_id: {
+          bsonType: ["int", "null"],
+          description: "References PostgreSQL appointment id"
+        },
+
         session_start: { bsonType: "date" },
         session_end: { bsonType: ["date", "null"] },
-        platform: { enum: ["Zoom", "Teams", "Doxy.me", "Epic Video", "Other"] },
-        status: { enum: ["scheduled", "completed", "cancelled", "failed_connection"] },
-        connection_quality: { enum: ["excellent", "good", "fair", "poor", null] },
-        technical_issues: {
-          bsonType: ["array", "null"],
-          items: { bsonType: "string" }
+        duration_seconds: { bsonType: ["int", "null"] },
+
+        connection: {
+          bsonType: "object",
+          properties: {
+            platform: { enum: ["Zoom", "Doxy.me", "Teams", "Custom"] },
+            patient_ip: { bsonType: "string" },
+            provider_ip: { bsonType: "string" },
+            device: { bsonType: "string" },
+            quality: { enum: ["stable", "minor_issues", "poor"] },
+            disconnect_events: { bsonType: "int" }
+          }
         },
-        consent_obtained: { bsonType: ["bool", "null"] },
-        session_summary: { bsonType: ["string", "null"] },
-        recording_metadata: { bsonType: ["object", "null"] }
+
+        consent: {
+          bsonType: "object",
+          required: ["obtained", "timestamp"],
+          properties: {
+            obtained: { bsonType: "bool" },
+            timestamp: { bsonType: "date" },
+            recording_allowed: { bsonType: "bool" }
+          }
+        },
+
+        clinical_context: {
+          bsonType: "object",
+          required: ["reason_for_visit", "visit_type"],
+          properties: {
+            reason_for_visit: { bsonType: "string" },
+            cpt_code: { bsonType: ["string", "null"] },
+            visit_type: { enum: ["initial", "follow-up", "urgent", "consult"] }
+          }
+        },
+
+        links: {
+          bsonType: ["object", "null"],
+          properties: {
+            linked_note_id: { bsonType: ["objectId", "null"] },
+            care_plan_id: { bsonType: ["objectId", "null"] },
+            survey_id: { bsonType: ["objectId", "null"] }
+          }
+        },
+
+        status: {
+          enum: ["scheduled", "in-progress", "completed", "cancelled", "failed"]
+        },
+
+        created_at: { bsonType: "date" }
       }
     }
   },
@@ -282,6 +333,12 @@ db.createCollection("telemedicine_sessions", {
   validationAction: "error"
 });
 
+// Indexes
 db.telemedicine_sessions.createIndex({ mrn: 1, session_start: -1 });
 db.telemedicine_sessions.createIndex({ provider_id: 1, session_start: -1 });
 db.telemedicine_sessions.createIndex({ status: 1 });
+db.telemedicine_sessions.createIndex({ "clinical_context.reason_for_visit": "text" });
+db.telemedicine_sessions.createIndex(
+  { session_start: 1 },
+  { expireAfterSeconds: 60 * 60 * 24 * 365 * 15 }
+);

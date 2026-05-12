@@ -35,11 +35,11 @@
 ### Design Document 
 | Task     | Team Member      | Time Spent (hrs) | 
 | ------------- | ------------- |-- | 
-| Polyglot_db.pdf | -- | -- | 
-| Postgres Justification | -- | -- |  
-| MongoDB Schema | -- | -- | 
-| MongoDB Justification | -- | -- | 
-| MongoDB collections and rationale | -- | -- | 
+| Polyglot_db.pdf, Decision Analysis | Lily | 1hr | 
+| Postgres Justification | Lily | .5hr |  
+| MongoDB Schema | Lily | 1hr | 
+| MongoDB Justification | Lily | 1hr | 
+| MongoDB collections and rationale | Lily | 1hr | 
 | Neo4J node/relationship catalog | -- | -- | 
 | Neo4J justification | -- | -- | 
 | Neo4J types documentation | -- | -- |
@@ -47,9 +47,9 @@
 ### MongoDB
 | Task     | Team Member      | Time Spent (hrs) | 
 | ------------- | ------------- |-- | 
-| mongo_setup.js | -- | -- | 
-| mongo_data.js | -- | -- | 
-| mongo_queries.js | -- | -- | 
+| mongo_setup.js | Lily | 2hr | 
+| mongo_data.js | Lily | 1hr | 
+| mongo_queries.js | Lily | 2hr | 
 
 ### Neo4J
 | Task     | Team Member      | Time Spent (hrs) | 
@@ -77,12 +77,12 @@
 ### Final Report 
 | Task     | Team Member      | Time Spent (hrs) | 
 | ------------- | ------------- |-- | 
-| Executive Summary | -- | -- | 
-| Data Partitioning Section | -- | -- | 
+| Executive Summary | Lily | 1hr | 
+| Data Partitioning Section | Lily | 1hr | 
 | Architecture Section w Diagram | Rozan | 1 | 
-| Database Design | -- | 1 | 
-| Clinical Decision Support | -- | 1 | 
-| Lessons Learned | -- | 0.5 | 
+| Database Design | Rozan | 1 | 
+| Clinical Decision Support | Rozan | 1 | 
+| Lessons Learned | Rozan | 0.5 | 
 | Compilation and Editing | -- | -- |
 
 ### Supporting Files
