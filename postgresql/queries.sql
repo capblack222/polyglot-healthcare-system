@@ -286,7 +286,7 @@ ORDER BY covered_patient_count DESC, insurance_company;
 
 -- Query #6: Insurance Claim Summary
 -- Financial Context: List all submitted insurance claims with patient name, insurance policy, and total number of submitted claims and charges, ordered by patient.
--- Tables Used: insurance, insurance_claims, patient
+-- Tables Used: insurance, insurance_claim, patient
 -- Complexity Features: GROUP BY, DISTINCT counting, aggregates, ordering
 
 SELECT
