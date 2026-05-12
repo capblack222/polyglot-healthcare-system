@@ -116,6 +116,55 @@ The CLI provides the following options:
 ```bash
 pip install -r requirements.txt
 ```
+---
+
+
+## 🏗️ Project Structure
+
+```
+ENPM818T_Healthcare_Team4/
+├──config/
+│    ├── database.py                # PostgreSQL Database connection details
+│    ├── mongodb.py                 # MongoDB Database connection details
+│    └── neo4j_config.py            # Neo4j Database connection details
+│
+├── postgresql/
+│    ├── 01-schema.sql              # Database schema
+│    ├── 02-data.sql                # Sample data
+│    └── queries.sql                # Sample queries
+|
+├── mongodb/
+│    ├── mongo_setup.js             # Database schema
+│    ├── mongo_data.js              # Sample data
+│    └── mongo_queries.js           # Sample queries
+|
+├── neo4j/
+│    ├── graph_setup.cypher         # Database schema
+│    ├── graph_data.cypher          # Sample data
+│    └── graph_queries.cypher       # Sample queries
+|
+├── tests/
+│    ├── test_services.py           # Testing scripts for services
+│    └── test_repositories.py       # Testing scripts for Repositories
+|
+├── repositories/
+│    ├── mongodb/                   # mongodb repository
+│    ├── neo4j/                     # neo4j cypher queries
+│    └── postgres/                  # SQL queries and CRUD operations
+|
+├── docs/
+│   ├── polyglot_design.pdf
+│   └── technical_report.pdf
+|
+├── main.py                         # Starting point of the application
+├── cli/                            # CLI interface
+├── services/                       # Business logic layer
+├── models                          # Data classes for entities
+├── .env                            # Environment variables store
+├── requirements.txt
+├── team_contributions.md           # Contributions made by each team member
+└── README.md
+```
 
 ---
 
@@ -255,55 +304,6 @@ The project includes query files for all three databases:
 - MongoDB clinical document storage with flexible schemas
 - Neo4j medical knowledge graph for clinical decision support
 - Docker Compose deployment for reproducible multi-database startup
-
----
-
-## 🏗️ Project Structure
-
-```
-ENPM818T_Healthcare_Team4/
-├──config/
-│    ├── database.py                # PostgreSQL Database connection details
-│    ├── mongodb.py                 # MongoDB Database connection details
-│    └── neo4j_config.py            # Neo4j Database connection details
-│
-├── postgresql/
-│    ├── 01-schema.sql              # Database schema
-│    ├── 02-data.sql                # Sample data
-│    └── queries.sql                # Sample queries
-|
-├── mongodb/
-│    ├── mongo_setup.js             # Database schema
-│    ├── mongo_data.js              # Sample data
-│    └── mongo_queries.js           # Sample queries
-|
-├── neo4j/
-│    ├── graph_setup.cypher         # Database schema
-│    ├── graph_data.cypher          # Sample data
-│    └── graph_queries.cypher       # Sample queries
-|
-├── tests/
-│    ├── test_services.py           # Testing scripts for services
-│    └── test_repositories.py       # Testing scripts for Repositories
-|
-├── repositories/
-│    ├── mongodb/                   # mongodb repository
-│    ├── neo4j/                     # neo4j cypher queries
-│    └── postgres/                  # SQL queries and CRUD operations
-|
-├── docs/
-│   ├── polyglot_design.pdf
-│   └── technical_report.pdf
-|
-├── main.py                         # Starting point of the application
-├── cli/                            # CLI interface
-├── services/                       # Business logic layer
-├── models                          # Data classes for entities
-├── .env                            # Environment variables store
-├── requirements.txt
-├── team_contributions.md           # Contributions made by each team member
-└── README.md
-```
 
 ---
 
