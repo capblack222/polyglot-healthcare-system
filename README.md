@@ -15,18 +15,18 @@ This project implements a comprehensive healthcare database system using Postgre
 * [Project Scope](#-project-scope)
 * [Learning Objectives](#-learning-objectives)
 * [Prerequisites](#-prerequisites)
-* [Setup Instructions](#️-setup-instructions)
-  * [Create PostgreSQL Database](#2-create-postgresql-database)
-  * [Load Schema and Data](#3-load-schema-and-data)
-  * [Configure Environment Variables](#4-configure-environment-variables)
-  * [Install Dependencies](#5-install-dependencies)
-* [Design Overview](#-design-overview)
+* [Docker Quick Start](#️--docker-quick-start)
+* [Install Dependencies](#install-dependencies)
+* [Architecture/Design Summary](#️-architecturedesign-summary)
+  * [Polyglot Architecture Summary](#polyglot-architecture-summary)
+  * [Database Design Highlights](#-database-design-highlights)
+  * [Application Design Overview](#-application-design-overview)
+* [Key Safety Features](#️-key-safety-features)
+  * [Drug-Interaction Checking with Neo4j](#drug-interaction-checking-with-neo4j)
+  * [Prescription Safety Check](#prescription-safety-check)
+* [SQL, MongoDB, and Cypher Queries](#-sql-mongodb-and-cypher-queries)
 * [Features](#-features)
 * [Project Structure](#️-project-structure)
-* [Running the Application](#️-running-the-application)
-* [Running Tests](#-running-unit-tests)
-* [Example Run](#-example-run)
-* [Database Design Highlights](#-database-design-highlights)
 * [Final Notes](#️-final-notes)
 * [Contributors](#-contributors)
 
@@ -34,10 +34,17 @@ This project implements a comprehensive healthcare database system using Postgre
 
 ## 🎯 Project Scope
 
-* Implement GP1 healthcare database design in PostgreSQL
-* Generate realistic synthetic healthcare data
-* Write SQL queries supporting clinical and administrative operations
-* Build a Python command-line application with a menu-driven interface
+
+This project implements a complete GP3 polyglot healthcare management system using PostgreSQL, MongoDB, Neo4j, Python, and Docker Compose.
+
+The system extends the GP2 PostgreSQL healthcare database by adding:
+
+- PostgreSQL as the authoritative transactional system of record.
+- MongoDB for semi-structured clinical documents such as notes, care plans, imaging metadata, and patient surveys.
+- Neo4j for a reusable medical knowledge graph supporting clinical decision support.
+- Python repository and service layers for cross-database workflows.
+- A unified CLI for patient lookup, complete patient record review, and prescription safety checking.
+- Docker Compose deployment for PostgreSQL, MongoDB, Neo4j, seed containers, and the Python application.
 
 ---
 
@@ -45,13 +52,15 @@ This project implements a comprehensive healthcare database system using Postgre
 
 By completing this project, we achieved the following:
 
-* Translate healthcare designs into physical PostgreSQL schemas
-* Write DDL statements with tables, constraints, indexes, and triggers
-* Generate and validate synthetic healthcare data
-* Develop clinical, financial, and operational SQL queries
-* Integrate PostgreSQL with Python using psycopg3
-* Design repository and service layer architecture
-* Build a menu-driven CLI application
+- Designed a three-database polyglot persistence architecture.
+- Used PostgreSQL for structured, transactional healthcare data.
+- Designed MongoDB collections for flexible clinical documentation.
+- Implemented MongoDB indexes and clinical document queries.
+- Built a Neo4j medical knowledge graph with diseases, medications, symptoms, lab tests, interactions, contraindications, and treatment pathways.
+- Wrote Cypher queries for clinical decision support and drug-interaction checking.
+- Integrated PostgreSQL, MongoDB, and Neo4j through Python repository and service layers.
+- Implemented unified CLI workflows across multiple databases.
+- Deployed the complete system using Docker Compose.
 
 ---
 
@@ -68,106 +77,41 @@ Make sure the following are installed on your system:
 
 ---
 
-## ⚙️ Setup Instructions
+## ▶️ 🚀 Docker Quick Start
 
-### 1. Clone the Repository
+The application exposes a unified CLI that connects to all three databases through one interface. Users can perform transactional operations, review document based clinical data and run graph traversal safety checks without switching tools or querying each database manually. The whole application has been dockerized for ease of deployment. Follow the below commands to run the application.
 
+In the root directory, run the following commands
+
+1. Build docker containers
 ```bash
-git clone https://github.com/lgmueller/ENPM818T_Healthcare_Team4
-cd ENPM818T_Healthcare_Team4
+docker-compose up --build
 ```
+
+2. In a new terminal run the interactive CLI
+```bash
+docker-compose attach app
+```
+Note: By the time the above command is run, the menu options will already have been logged. Therefore, click enter to see the options again.
+
+3. To stop docker containers and clean the database data
+```bash
+docker-compose down -v
+```
+
+The CLI provides the following options:
+
+* Patient lookup
+* Provider appointments
+* Dashboard analytics
+* Provider search by NPI
+* Complete patient record
+* Prescription safety check
+* Exit the application
 
 ---
 
-### 2. Create PostgreSQL Database
-
-Open PostgreSQL:
-
-```sql
-psql -U postgres
-```
-
-Create the database:
-
-```sql
-CREATE DATABASE healthcare_db;
-```
-
-Exit psql:
-
-```sql
-\q
-```
-
----
-
-### 3. Load Schema and Data
-
-⚠️ **Important:** PostgreSQL does not automatically switch to a newly created database. You must explicitly connect to it before running the schema.
-
-Run the schema file on the correct database:
-
-```sql
-psql -U postgres -d healthcare_db -f postgresql/schema.sql
-```
-
-(Optional) Load sample data:
-
-```sql
-psql -U postgres -d healthcare_db -f postgresql/data.sql
-```
-
-(Optional, only after loading data) Load sample queries:
-```sql
-psql -U postgres -d healthcare_db -f postgresql/queries.sql
-```
-
----
-
-### 4. Configure Environment Variables
-
-PostgreSQL authentication depends on your local setup.
-
-#### Option 1: Using Default System User (Recommended for Mac/Linux)
-
-If your PostgreSQL installation uses your system username (common on Mac), you can omit `DB_USER` and `DB_PASSWORD` from the `.env` file:
-
-```env
-DB_NAME=healthcare_db
-DB_HOST=localhost
-DB_PORT=5432
-```
-
-In this case, the application will connect using your OS user.
-
----
-
-#### Option 2: Using Explicit Credentials
-
-If your PostgreSQL setup requires a username and password, specify them:
-
-```env
-DB_NAME=healthcare_db
-DB_USER=<your_username_here>
-DB_PASSWORD=<your_password_here>
-DB_HOST=localhost
-DB_PORT=5432
-```
-
----
-
-#### ⚠️ Important
-
-* Do NOT leave `DB_USER` or `DB_PASSWORD` empty (e.g., `DB_USER=`)
-* Either provide valid values or omit them entirely
-* Incorrect configuration may result in errors such as:
-
-  * `role "postgres" does not exist`
-  * `role "password=" does not exist`
-
----
-
-### 5. Install Dependencies
+## Install Dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -175,90 +119,142 @@ pip install -r requirements.txt
 
 ---
 
-## 🏥 Database Design Highlights
+## 🏗️ Architecture/Design Summary
 
-- Enforced healthcare identifiers:
-  - MRN (10-digit unique identifier)
-  - NPI (10-digit provider identifier)
-  - DEA numbers (2 letters + 7 digits for prescribing providers)
+### *Polyglot Architecture Summary*
 
-- Appointment scheduling system:
-  - Provider availability stored separately
-  - One-to-one booking enforced via UNIQUE(slot_id)
+| Database | Data Stored | Why This Database Was Used | Example Workflows |
+|---|---|---|---|
+| PostgreSQL | Patients, providers, facilities, appointments, prescriptions, medications, labs, admissions, insurance, claims, payments | Best for structured transactional data requiring ACID guarantees, foreign keys, constraints, and consistent writes | Patient lookup, prescriptions, appointments, labs, insurance, billing |
+| MongoDB | Clinical notes, imaging metadata, care plans, patient surveys, telemedicine-style documents | Best for semi-structured clinical documents with variable fields, nested data, and flexible schemas | Recent clinical notes, care plan review, document-style patient context |
+| Neo4j | Diseases, medications, symptoms, lab tests, drug interactions, contraindications, treatment pathways, monitoring requirements | Best for relationship-heavy clinical knowledge requiring graph traversal | Drug-interaction checking, prescription safety check, treatment pathways, symptom-based reasoning |
+---
 
-- Data integrity:
-  - CHECK constraints for SSN, phone numbers, ZIP codes
-  - Foreign key relationships across all major entities
+### ✨ Database Design Highlights
 
-- Triggers:
-  - Automatic `updated_at` timestamp updates for key tables
+### PostgreSQL Highlights
 
-- Controlled substances:
-  - Identified via medication.schedule
-  - DEA linkage handled via provider DEA records
-  - Cross-table enforcement documented (PostgreSQL limitation)
+- Stores structured transactional healthcare data
+- Includes patients, providers, appointments, prescriptions, medications, labs, admissions, insurance, claims, and payments
+- Enforces relational integrity through primary keys, foreign keys, CHECK constraints, and indexes
+- Uses triggers for automatic `updated_at` timestamp maintenance
+- Serves as the authoritative system of record for patient and prescription data
+
+### MongoDB Highlights
+
+- Stores semi-structured clinical documents
+- Supports clinical notes, imaging metadata, care plans, and patient surveys
+- Uses flexible schemas for different note and document types
+- Uses indexes for patient timelines, text search, and clinical document retrieval
+
+### Neo4j Highlights
+
+- Models reusable clinical knowledge as a graph
+- Includes Disease, Medication, Symptom, and LabTest nodes
+- Includes INTERACTS_WITH, TREATED_BY, CONTRAINDICATED_IN, PRESENTS_WITH, REQUIRES_TEST, and MONITORS relationships
+- Supports graph traversal for drug-interaction checking and clinical decision support
+- Powers the prescription safety workflow before new prescriptions are committed to PostgreSQL
 
 ---
 
-## 🧪 Synthetic Data
+### 🧠 Application Design Overview
 
-All data in this project is fully synthetic and generated to simulate realistic healthcare scenarios.
+The application follows a layered architecture so that database access, business logic, and user interaction remain separated. This makes the system easier to maintain even though it connects to three different database engines.
 
-- No real patient or provider data is used
-- MRNs, NPIs, DEA numbers follow valid formats
-- Data distributions mimic real-world usage:
-  - Appointment statuses (completed, scheduled, no-show)
-  - Insurance coverage patterns
-  - Prescription usage and controlled substances
-  - Lab results including abnormal values
-  
-⚠️ Note: SSNs are stored as 9-digit numeric strings to satisfy schema constraints.
+### Configuration Layer
+
+The `config/` layer manages database connections for all three databases:
+
+- `database.py` manages the PostgreSQL connection pool.
+- `mongodb.py` manages the MongoDB client and collection access.
+- `neo4j_config.py` manages the Neo4j driver connection.
+
+This keeps connection setup and environment-variable handling separate from application logic.
+
+### Repository Layer
+
+The `repositories/` layer contains database-specific query logic:
+
+- `repositories/postgres/` handles structured SQL queries and CRUD-style access for patients, providers, appointments, prescriptions, labs, insurance, and related relational data.
+- `repositories/mongodb/` retrieves flexible clinical documents such as clinical notes and care plans.
+- `repositories/neo4j/` runs Cypher queries for graph-based clinical decision support, including drug-interaction checks.
+
+Repositories return Python-friendly objects or dictionaries so the service layer does not need to directly manage SQL, MongoDB, or Neo4j driver details.
+
+### Service Layer
+
+The `services/` layer contains business logic that combines results across databases. For example:
+
+- The Complete Patient Record workflow combines PostgreSQL demographics, appointments, prescriptions, and labs with MongoDB clinical notes and Neo4j medication safety alerts.
+- The Prescription Safety Check validates the patient and medication in PostgreSQL, checks the proposed medication against active medications in Neo4j, and only inserts the prescription into PostgreSQL if no unsafe interaction is found.
+
+This layer is responsible for enforcing cross-database workflow rules.
+
+### CLI Layer
+
+The `cli` layer provides the menu-driven user interface. It accepts user input, calls the appropriate service methods, and formats the results for display.
+
+The CLI supports operations such as patient lookup, provider appointment lookup, dashboard analytics, complete patient record review, and prescription safety checking.
+
+### Models
+
+The `models` layer contains Python dataclasses representing application entities such as patients, appointments, prescriptions, and related healthcare objects. These models help standardize how structured data is passed between repositories, services, and the CLI.
+
+Overall, this design keeps the system modular: PostgreSQL handles transactional records, MongoDB handles flexible clinical documents, Neo4j handles medical knowledge traversal, and the Python service layer coordinates them into unified healthcare workflows.
 
 ---
 
-## 📊 SQL Queries
+## 🛡️ Key Safety Features
 
-The project includes 15 SQL queries covering:
+### Drug-Interaction Checking with Neo4j
 
-- Clinical workflows (patient care coordination, medication safety)
-- Operational insights (provider workload, appointment breakdown)
-- Financial analysis (insurance coverage, prescription costs)
+The system uses Neo4j as a clinical decision-support layer for medication safety. The Neo4j graph stores medications as nodes and drug-drug interactions as `INTERACTS_WITH` relationships. Each interaction includes clinical properties such as severity, evidence level, and description.
 
-Each query includes:
-- Clinical or business context
-- Tables used
-- Complexity features (joins, aggregates, filtering)
-- Sample outputs based on synthetic data
+During the Complete Patient Record workflow, the application retrieves the patient’s active prescriptions from PostgreSQL, resolves the medication names, and sends the medication list to Neo4j. Neo4j checks all pairwise medication combinations and returns any known interactions as safety alerts.
+
+### Prescription Safety Check
+
+Before a new prescription is inserted into PostgreSQL, the system performs a safety check:
+
+1. PostgreSQL validates the patient by MRN.
+2. PostgreSQL validates the requested medication.
+3. PostgreSQL retrieves the patient’s active prescriptions.
+4. The service layer resolves active prescription medication IDs into medication names.
+5. Neo4j checks the proposed medication against the active medication list.
+6. If interactions are found, the CLI displays warnings and the prescription is not inserted.
+7. If no interactions are found, the new prescription is committed to PostgreSQL.
+
+This creates a conditional write workflow where Neo4j acts as a safety gate before PostgreSQL stores the final prescription record.
+
+---
+
+
+## 📊 SQL, MongoDB, and Cypher Queries
+
+The project includes query files for all three databases:
+
+- `postgresql/queries.sql`: SQL queries for clinical, operational, and financial workflows
+- `mongodb/mongo_queries.js`: MongoDB aggregation, text search, and array queries for clinical documents
+- `neo4j/graph_queries.cypher`: Cypher queries for clinical decision support, drug-interaction checking, contraindication checks, and symptom-based traversal
 
 ⚠️ Note: Queries were adjusted to reflect the synthetic dataset.
 
 ---
 
-## 🧠 Application Design Overview
 
-* **Models**: Represent database tables using Python dataclasses
-* **Repositories**: Handle SQL queries and database interactions
-* **Services**: Contain business logic and orchestrate repositories
-* **CLI**: User interface for interacting with the system
-
-This layered architecture ensures separation of concerns, maintainability, and scalability of the application.
-
----
 
 ## ✨ Features
 
-- Retrieve patient records by MRN  
-- View appointments for a specific provider  
-- Access a dashboard with aggregated system metrics  
-- Lookup provider details using NPI
-- Supports modular repository-service architecture for scalability
-- The following tables are fully implemented with CRUD operations:
-  - Patient  
-  - Appointment  
-  - Prescription  
-- The following tables are implemented as read-only repositories:
-  - Provider  
-  - Patient Insurance  
+- Patient lookup using PostgreSQL
+- Provider appointment lookup using PostgreSQL
+- Dashboard analytics using PostgreSQL aggregate queries
+- Provider search by NPI
+- Recent clinical note retrieval from MongoDB
+- Complete Patient Record workflow combining PostgreSQL, MongoDB, and Neo4j
+- Prescription Safety Check using PostgreSQL validation and Neo4j drug-interaction traversal
+- MongoDB clinical document storage with flexible schemas
+- Neo4j medical knowledge graph for clinical decision support
+- Docker Compose deployment for reproducible multi-database startup
 
 ---
 
@@ -295,6 +291,10 @@ ENPM818T_Healthcare_Team4/
 │    ├── neo4j/                     # neo4j cypher queries
 │    └── postgres/                  # SQL queries and CRUD operations
 |
+├── docs/
+│   ├── polyglot_design.pdf
+│   └── technical_report.pdf
+|
 ├── main.py                         # Starting point of the application
 ├── cli/                            # CLI interface
 ├── services/                       # Business logic layer
@@ -307,141 +307,24 @@ ENPM818T_Healthcare_Team4/
 
 ---
 
-## ▶️ Running the Application using Docker
-
-The application exposes a unified CLI that connects to all three databases through one interface. Users can perform transactional operations, review document based clinical data and run graph traversal safety checks without switching tools or querying each database manually. The whole application has been dockerized for ease of deployment. Follow the below commands to run the application.
-
-In the root directory, run the following commands
-
-1. Build docker containers
-```bash
-docker-compose up --build
-```
-
-2. In a new terminal run the interactive CLI
-```bash
-docker-compose attach app
-```
-Note: By the time the above command is run, the menu options will already have been logged. Therefore, click enter to see the options again.
-
-3. To stop docker containers and clean the database data
-```bash
-docker-compose down -v
-```
-
-The CLI provides the following options:
-
-* Patient lookup
-* Provider appointments
-* Dashboard analytics
-* Provider search by NPI
-* Complete patient record
-* Prescription safety check
-* Exit the application
-
----
-
-## 🧪 Running Unit Tests
-
-Make sure you are in the project root directory and your virtual environment is activated.
-
-### 1. Install test dependencies (optional, already included in requirements.txt)
-
-```bash
-pip install pytest
-```
-
----
-
-### 2. Run all tests
-
-```bash
-PYTHONPATH=src pytest -v
-```
-
----
-
-### 3. Run a specific test file (test_repositories.py or test_services.py)
-
-```bash
-PYTHONPATH=src pytest tests/test_repositories.py -v
-```
-
----
-
-### ⚠️ Notes
-
-* Ensure PostgreSQL is running before executing tests
-* The database must be initialized with `schema.sql` and `data.sql`
-* Environment variables in `.env` must be correctly configured
-* If you encounter import errors, ensure `PYTHONPATH=src` is set as shown above
-
----
-
-### 📊 Test Coverage
-
-The project includes a comprehensive unit test suite covering database operations and core application logic.
-
-* **Total Coverage:** 90%
-* **Repository Layer:** 100% coverage across all CRUD operations
-* **Test Framework:** pytest with coverage reporting
-
-This ensures correctness and reliability of all database interactions.
-
-The coverage results can be reproduced by running:
-
-```bash
-PYTHONPATH=src pytest tests/ --cov=src --cov-report=html
-```
-
-This command generates an HTML coverage report in the `htmlcov/` directory.
-
----
-
-## 📸 Example Run
-
-* Screenshots demonstrating CLI interactions and system functionality are available in the [screenshots folder](./screenshots).
-
-* Query Outputs are mentioned in the [queries.sql file](/postgresql/queries.sql). Here is one of the sample query output:
-
-  Query #5: Insurance Coverage Summary
-
-  Financial Context: Administrative and revenue-cycle teams need payer-level summaries showing how many patients are covered by each insurer and the average copay burden associated with that insurer.
-
-  Tables Used: `INSURANCE`
-
-  Complexity Features: `GROUP BY`, `DISTINCT` counting, aggregates, and ordering
-  ```sql
-  SELECT
-      insurance_company,
-      COUNT(DISTINCT MRN) AS covered_patient_count,
-      ROUND(AVG(copay_amount), 2) AS avg_copay_amount,
-      MIN(copay_amount) AS min_copay_amount,
-      MAX(copay_amount) AS max_copay_amount
-  FROM insurance
-  WHERE CURRENT_TIMESTAMP BETWEEN effective_date AND termination_date
-  GROUP BY insurance_company
-  ORDER BY covered_patient_count DESC, insurance_company;
-  ```
-
-  Expected Output: One row per active insurance company, showing the number of distinct covered patients and the average, minimum, and maximum copay amounts.
-
-  Sample Results:
-  | insurance_company | covered_patient_count | avg_copay_amount | min_copay_amount | max_copay_amount |
-  | -------- | -------- | -------- | -------- | -------- |
-  | Maryland Medicaid              | 18 | 25.00 | 0.00  | 50.00 |
-  | BlueCross BlueShield of Maryland | 17 | 23.24 | 0.00  | 50.00 |
-  | Kaiser Permanente              | 13 | 28.46 | 10.00 | 50.00 |
-
----
-
 ## ⚠️ Final Notes
 
-* Ensure PostgreSQL is running before starting the application
-* Do not include empty values for `DB_USER` or `DB_PASSWORD` in `.env`; omit them entirely if not used
-* Always connect to the correct database (`healthcare_db`) before running `schema.sql`
-* If connection errors occur (e.g., `role "None" does not exist`), verify environment variables and connection configuration
-* The application uses connection pooling via psycopg, so database settings must allow multiple connections
+
+- All patient, provider, prescription, lab, insurance, MongoDB clinical document, and Neo4j graph data used in this project is fully synthetic. No real patient, provider, or healthcare organization data is included.
+
+- Before running the application locally, update your `.env` file using `.env.example` as the reference. Replace placeholder values with your local PostgreSQL, MongoDB, and Neo4j credentials.
+
+- PostgreSQL stores the authoritative transactional healthcare data, including patients, appointments, prescriptions, labs, admissions, insurance, and claims.
+
+- MongoDB stores flexible clinical documents such as clinical notes, imaging metadata, care plans, and patient surveys.
+
+- Neo4j stores reusable medical knowledge such as diseases, medications, symptoms, lab tests, drug interactions, contraindications, treatment pathways, and monitoring relationships.
+
+- The prescription safety workflow depends on medication names matching between PostgreSQL and Neo4j. If medication names are changed in one database, the corresponding values should be updated in the other database as well.
+
+- To reseed the databases from scratch, remove existing Docker volumes before restarting the system. Otherwise, previously loaded database state may persist.
+
+- In a real production system, sensitive credentials should never be committed to source control. They are included here only because the GP3 grading instructions require reproducible execution.
 
 ---
 

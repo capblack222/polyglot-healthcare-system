@@ -40,9 +40,9 @@
 | MongoDB Schema | Lily | 1hr | 
 | MongoDB Justification | Lily | 1hr | 
 | MongoDB collections and rationale | Lily | 1hr | 
-| Neo4J node/relationship catalog | -- | -- | 
-| Neo4J justification | -- | -- | 
-| Neo4J types documentation | -- | -- |
+| Neo4J node/relationship catalog | Nishtha | -- | 
+| Neo4J justification | Simran | -- | 
+| Neo4J types documentation | Simran | -- |
 
 ### MongoDB
 | Task     | Team Member      | Time Spent (hrs) | 
@@ -54,10 +54,10 @@
 ### Neo4J
 | Task     | Team Member      | Time Spent (hrs) | 
 | ------------- | ------------- |-- | 
-| graph_setup.cypher | -- | -- | 
-| graph_data.cypher | -- | -- | 
-| cypher_queires.cypher | -- | -- | 
-| Drug-interactions functionality | -- | -- |
+| graph_setup.cypher | Nishtha | -- | 
+| graph_data.cypher | Nishtha | -- | 
+| cypher_queires.cypher | Simran | -- | 
+| Drug-interactions functionality | Simran | -- |
 
 ### Python Application 
 | Task     | Team Member      | Time Spent (hrs) | 
@@ -83,12 +83,13 @@
 | Database Design | Rozan | 1 | 
 | Clinical Decision Support | Rozan | 1 | 
 | Lessons Learned | Rozan | 0.5 | 
-| Compilation and Editing | -- | -- |
+| Compilation and Editing | Simran | 1.5 |
 
 ### Supporting Files
 | Task     | Team Member      | Time Spent (hrs) | 
 | ------------- | ------------- |-- | 
 | README.md | Rozan | 0.5 | 
+| README.md | Simran | 3 | 
 | requirements.txt | -- | -- |  
 | .env.example | Lily | .25 |
 | .env | Lily | .25 |
