@@ -15,14 +15,14 @@ class DatabaseConfig:
     @classmethod
     def _conninfo(cls) -> str:
         parts = [
-            f"host={os.getenv('PG_HOST', 'localhost')}",
-            f"port={os.getenv('PG_PORT', '5432')}",
-            f"dbname={os.getenv('PG_DB', 'healthcare_db')}",
+            f"host={os.getenv('DB_HOST', 'localhost')}",
+            f"port={os.getenv('DB_PORT', '5432')}",
+            f"dbname={os.getenv('DB_NAME', 'healthcare_db')}",
         ]
 
         # Optionally include user and password if they are set in the environment variables
-        user = os.getenv("PG_USER")
-        password = os.getenv("PG_PASSWORD")
+        user = os.getenv("DB_USER")
+        password = os.getenv("DB_PASSWORD")
 
         # Only include user and password in the connection string if they are provided
         if user:

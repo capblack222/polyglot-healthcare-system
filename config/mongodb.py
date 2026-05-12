@@ -15,7 +15,7 @@ class MongoDBConfig:
 
     @classmethod
     def _uri(cls) -> str:
-        return os.getenv("MONGO_URI", "mongodb://127.0.0.1:27017")
+        return os.getenv("MONGO_HOST", "mongodb://127.0.0.1:27017")
 
     @classmethod
     def _db_name(cls) -> str:

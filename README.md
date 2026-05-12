@@ -320,7 +320,7 @@ docker-compose up --build
 
 2. In a new terminal run the interactive CLI
 ```bash
-docker compose attach app
+docker-compose attach app
 ```
 Note: By the time the above command is run, the menu options will already have been logged. Therefore, click enter to see the options again.
 
