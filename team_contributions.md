@@ -48,7 +48,7 @@
 | Task     | Team Member      | Time Spent (hrs) | 
 | ------------- | ------------- |-- | 
 | mongo_setup.js | Lily | 2hr | 
-| mongo_data.js | Lily | 1hr | 
+| mongo_data.js | Lily | 2hr | 
 | mongo_queries.js | Lily | 2hr | 
 
 ### Neo4J
