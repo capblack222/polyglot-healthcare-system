@@ -63,6 +63,8 @@ Make sure the following are installed on your system:
 * **PostgreSQL 13+**
 * `pip` (Python package manager)
 * **Docker Desktop**
+* **Neo4j Desktop**
+* **MongoDB** and **MongoDB Server**
 
 ---
 

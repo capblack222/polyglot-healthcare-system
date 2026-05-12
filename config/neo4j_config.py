@@ -14,7 +14,7 @@ class Neo4jConfig:
 
     @classmethod
     def _uri(cls) -> str:
-        return os.getenv("NEO4J_URI", "neo4j://localhost:7687")
+        return os.getenv("NEO4J_URI", "bolt://localhost:7687")
 
     @classmethod
     def _user(cls) -> str:
