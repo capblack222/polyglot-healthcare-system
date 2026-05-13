@@ -21,7 +21,7 @@ CREATE INDEX labtest_name_idx    IF NOT EXISTS FOR (l:LabTest)     ON (l.name);
 // Drop all nodes/relationships before re-seeding.
 // Constraints and indexes survive DETACH DELETE.
 // -------------------------------------------------------------
-MATCH (n) DETACH DELETE n
+MATCH (n) DETACH DELETE n;
 
 // =============================================================
 // END OF SCRIPT

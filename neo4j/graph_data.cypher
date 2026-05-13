@@ -367,12 +367,12 @@ MATCH (m:Medication {medication_id:2011}) SET m.medication_id = 34;
 MATCH (m:Medication {medication_id:2012}) SET m.medication_id = 40;
 MATCH (m:Medication {medication_id:2013}) SET m.medication_id = 16,  m.name = 'Insulin glargine';
 MATCH (m:Medication {medication_id:2014}) SET m.medication_id = 26, m.name = 'Fluticasone nasal spray';
-// However, 
-// Neo4j 2015 Ciprofloxacin     = PG id -- NOT IN POSTGRES
-// Neo4j 2016 Simvastatin       = PG id -- NOT IN POSTGRES
-// So leaving it as is for time being.
+
+// Ciprofloxacin and Simvastatin are retained as graph-only clinical knowledge nodes
+// for Neo4j demonstration queries. They are not used for PostgreSQL prescription insertion.
+
 MATCH (m:Medication {medication_id:2017}) SET m.medication_id = 43;
-MATCH (m:Medication {medication_id:2018}) SET m.medication_id = 41
+MATCH (m:Medication {medication_id:2018}) SET m.medication_id = 41;
 
 
 // =============================================================

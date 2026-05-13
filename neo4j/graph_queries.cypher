@@ -59,7 +59,7 @@ WITH [
     'Aspirin',
     'Ibuprofen',
     'Ciprofloxacin',
-    'Metoprolol',
+    'Metoprolol succinate',
     'Amlodipine',
     'Lisinopril',
     'Furosemide',
