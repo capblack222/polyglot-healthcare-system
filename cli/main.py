@@ -50,7 +50,7 @@ def main() -> None:
             print("Exiting...")
             break
         else:
-            print("Invalid choice. Please choose an option from 1 - 8.")
+            print("Invalid choice. Please choose an option from 1 - 7.")
 
 def _print_menu() -> None:
     print("\n=== Healthcare Management System ===")

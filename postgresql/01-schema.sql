@@ -707,6 +707,58 @@ CREATE TABLE prescription (
         ON DELETE CASCADE
 );
 
+
+-- adding trigger to update prescription table
+
+-- Enforce DEA requirement for controlled-substance prescriptions.
+-- CHECK constraints cannot reference other tables, so this cross-table rule is enforced with a trigger.
+
+CREATE OR REPLACE FUNCTION enforce_dea_for_controlled_substance()
+RETURNS TRIGGER AS $$
+DECLARE
+    med_schedule VARCHAR(2);
+    med_name VARCHAR(30);
+BEGIN
+    SELECT schedule, medication_name
+    INTO med_schedule, med_name
+    FROM medication
+    WHERE medication_id = NEW.medication_id;
+
+    -- Controlled substances are Schedule I-V.
+    IF med_schedule IN ('I', 'II', 'III', 'IV', 'V') THEN
+
+        IF NEW.provider_id IS NULL THEN
+            RAISE EXCEPTION
+                'Controlled substance prescription for medication % requires a prescribing provider with a DEA number',
+                med_name;
+        END IF;
+
+        IF NOT EXISTS (
+            SELECT 1
+            FROM dea_no
+            WHERE provider_id = NEW.provider_id
+        ) THEN
+            RAISE EXCEPTION
+                'Provider % cannot prescribe controlled substance medication % because no DEA number exists',
+                NEW.provider_id,
+                med_name;
+        END IF;
+
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trg_enforce_dea_for_controlled_substance
+BEFORE INSERT OR UPDATE OF provider_id, medication_id
+ON prescription
+FOR EACH ROW
+EXECUTE FUNCTION enforce_dea_for_controlled_substance();
+
+
+
+
 CREATE TABLE refill_history (
     prescription_id INTEGER NOT NULL, 
     date_refilled TIMESTAMPTZ NOT NULL, 
