@@ -159,8 +159,9 @@ ENPM818T_Healthcare_Team4/
 ├── main.py                         # Starting point of the application
 ├── cli/                            # CLI interface
 ├── services/                       # Business logic layer
-├── models                          # Data classes for entities
+├── models/                          # Data classes for entities
 ├── .env                            # Environment variables store
+├── .env.example
 ├── requirements.txt
 ├── team_contributions.md           # Contributions made by each team member
 └── README.md
