@@ -40,9 +40,9 @@
 | MongoDB Schema | Lily | 1hr | 
 | MongoDB Justification | Lily | 1hr | 
 | MongoDB collections and rationale | Lily | 1hr | 
-| Neo4J node/relationship catalog | Nishtha | -- | 
-| Neo4J justification | Simran | -- | 
-| Neo4J types documentation | Simran | -- |
+| Neo4j node/relationship catalog | Nishtha | 2hr | 
+| Neo4j justification | Simran | 1hr | 
+| Neo4j types documentation | Simran | 0.5hr |
 
 ### MongoDB
 | Task     | Team Member      | Time Spent (hrs) | 
@@ -54,10 +54,12 @@
 ### Neo4J
 | Task     | Team Member      | Time Spent (hrs) | 
 | ------------- | ------------- |-- | 
-| graph_setup.cypher | Nishtha | -- | 
-| graph_data.cypher | Nishtha | -- | 
-| cypher_queires.cypher | Simran | -- | 
-| Drug-interactions functionality | Simran | -- |
+| graph_setup.cypher | Nishtha | 2hr | 
+| graph_data.cypher | Nishtha | 2hr | 
+| Neo4j graph validation and relationship count checks | Nishtha | 1.5hr |
+| cypher_queries.cypher | Simran | 2.5hr | 
+| Drug-interactions functionality testing | Simran | 1.5hr |
+| Prescription safety check validation with safe and unsafe cases | Simran | 1hr |
 
 ### Python Application 
 | Task     | Team Member      | Time Spent (hrs) | 
@@ -74,26 +76,29 @@
 | Dockerfile | Rozan | 0.5 | 
 | Functional Build | Rozan | 1 | 
 
-### Final Report 
+### Technical Report 
 | Task     | Team Member      | Time Spent (hrs) | 
 | ------------- | ------------- |-- | 
 | Executive Summary | Lily | 1hr | 
 | Data Partitioning Section | Lily | 1hr | 
-| Architecture Section w Diagram | Rozan | 1 | 
-| Database Design | Rozan | 1 | 
-| Clinical Decision Support | Rozan | 1 | 
-| Lessons Learned | Rozan | 0.5 | 
-| Compilation and Editing | Simran | 1.5 |
+| Architecture Section w Diagram | Rozan | 1hr | 
+| Database Design | Rozan | 1hr | 
+| Clinical Decision Support | Rozan | 1hr | 
+| Neo4j medical knowledge graph section review | Simran | 1hr |
+| Neo4j prescription safety workflow documentation | Simran | 1hr |
+| Lessons Learned | Rozan | 0.5hr | 
+| Compilation and Editing | Simran | 1.5hr |
 
 ### Supporting Files
 | Task     | Team Member      | Time Spent (hrs) | 
 | ------------- | ------------- |-- | 
-| README.md | Rozan | 0.5 | 
-| README.md | Simran | 3 | 
-| requirements.txt | -- | -- |  
-| .env.example | Lily | .25 |
-| .env | Lily | .25 |
-| team_contributions.md | Lily | .5 | 
+| README.md | Rozan | 0.5hr | 
+| README.md | Simran | 3hr | 
+| README Neo4j safety feature and architecture updates | Simran | 1hr |
+| requirements.txt | Rozan | 0.25hr |  
+| .env.example | Lily | .25hr |
+| .env | Lily | .25hr |
+| team_contributions.md | Lily | .5hr | 
 
 ### Percent Contributions 
 | Team Member      | Percentage | 

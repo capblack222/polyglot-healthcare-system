@@ -647,15 +647,18 @@ CREATE TABLE admission (
     CONSTRAINT fk_admission_MRN
         FOREIGN KEY (MRN)
         REFERENCES patient(MRN)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
     CONSTRAINT fk_admission_provider_id
         FOREIGN KEY (provider_id)
         REFERENCES provider(provider_id)
-        ON DELETE SET NULL,
+        ON DELETE SET NULL
+        ON UPDATE CASCADE,
     CONSTRAINT fk_admission_room_id 
         FOREIGN KEY (room_id)
         REFERENCES hospital_room(room_id)
-        ON DELETE SET NULL,
+        ON DELETE SET NULL
+        ON UPDATE CASCADE,
     CONSTRAINT chk_time_admitted 
         CHECK (discharge_datetime IS NULL OR admission_datetime < discharge_datetime)
 );
@@ -696,15 +699,18 @@ CREATE TABLE prescription (
     CONSTRAINT fk_prescription_MRN
         FOREIGN KEY (MRN)
         REFERENCES patient(MRN)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
     CONSTRAINT fk_prescription_provider_id
         FOREIGN KEY (provider_id)
         REFERENCES provider(provider_id)
-        ON DELETE SET NULL,
+        ON DELETE SET NULL
+        ON UPDATE CASCADE,
     CONSTRAINT fk_prescription_medication_id 
         FOREIGN KEY (medication_id)
         REFERENCES medication(medication_id)
         ON DELETE CASCADE
+        ON UPDATE CASCADE
 );
 
 
@@ -770,6 +776,7 @@ CREATE TABLE refill_history (
         FOREIGN KEY (prescription_id)
         REFERENCES prescription(prescription_id)
         ON DELETE CASCADE
+        ON UPDATE CASCADE
 );
 
 CREATE TYPE lab_priority as ENUM (
@@ -789,15 +796,18 @@ CREATE TABLE lab_order (
     CONSTRAINT fk_lab_order_MRN
         FOREIGN KEY (MRN)
         REFERENCES patient(MRN)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
     CONSTRAINT fk_lab_order_provider_id
         FOREIGN KEY (provider_id)
         REFERENCES provider(provider_id)
-        ON DELETE SET NULL,
+        ON DELETE SET NULL
+        ON UPDATE CASCADE,
     CONSTRAINT fk_lab_order_facility_id 
         FOREIGN KEY (facility_id)
         REFERENCES facility(facility_id)
         ON DELETE SET NULL
+        ON UPDATE CASCADE
     
 );
 
@@ -818,6 +828,7 @@ CREATE TABLE lab_test (
         FOREIGN KEY (order_id)
         REFERENCES lab_order(order_id)
         ON DELETE CASCADE
+        ON UPDATE CASCADE
 );
 
 CREATE TABLE insurance (
@@ -835,7 +846,8 @@ CREATE TABLE insurance (
     CONSTRAINT fk_insurance_MRN
         FOREIGN KEY (MRN)
         REFERENCES patient(MRN)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
     CONSTRAINT chk_insurance_dates 
         CHECK (effective_date < termination_date),
     CONSTRAINT chk_insurance_copay 
@@ -859,7 +871,8 @@ CREATE TABLE insurance_claim (
     CONSTRAINT fk_insurance_claim_MRN
         FOREIGN KEY (MRN)
         REFERENCES patient(MRN)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
     CONSTRAINT chk_claim_amounts 
         CHECK (charge_amount >= 0.0 AND patient_responsibility >= 0.0)
 );
@@ -876,11 +889,13 @@ CREATE TABLE payment (
     CONSTRAINT fk_payment_MRN
         FOREIGN KEY (MRN)
         REFERENCES patient(MRN)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
     CONSTRAINT fk_payment_insurance_claim_id
         FOREIGN KEY (claim_id)
         REFERENCES insurance_claim(claim_id)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
     CONSTRAINT chk_payment_amount
         CHECK (amount >= 0.0)
 );
@@ -893,7 +908,8 @@ CREATE TABLE insurance_diagnosis_codes (
     CONSTRAINT fk_insurance_diagnosis_code_insurance_claim
         FOREIGN KEY (insurance_claim)
         REFERENCES insurance_claim(claim_id)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
     CONSTRAINT pk_insurance_diagnosis 
         PRIMARY KEY (insurance_claim, diagnosis)
 );
@@ -906,7 +922,8 @@ CREATE TABLE insurance_procedures_codes (
     CONSTRAINT fk_insurance_procedure_code_insurance_claim
         FOREIGN KEY (insurance_claim)
         REFERENCES insurance_claim(claim_id)
-        ON DELETE CASCADE,
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
     CONSTRAINT pk_insurance_procedure_code 
         PRIMARY KEY (insurance_claim, procedure_code)
 );
