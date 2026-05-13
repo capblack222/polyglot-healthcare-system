@@ -28,7 +28,7 @@ This project implements a comprehensive healthcare database system using Postgre
 * [Features](#-features)
 * [Project Structure](#️-project-structure)
 * [Final Notes](#️-final-notes)
-* [Contributors](#-contributors)
+* [Contributors](#contributors)
 
 ---
 
@@ -328,7 +328,7 @@ The project includes query files for all three databases:
 
 ---
 
-## 👩‍💻 Contributors
+## Contributors
 
 * Lillian Mueller (UID: 115869684)
 * Nishtha Gupta (UID: 122031197)
